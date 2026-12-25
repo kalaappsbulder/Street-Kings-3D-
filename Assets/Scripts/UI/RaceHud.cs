@@ -9,9 +9,11 @@ namespace StreetKings3D
         [SerializeField] private RaceProgress raceProgress;
         [SerializeField] private PlayerProgress playerProgress;
         [SerializeField] private MissionProgressTracker missionTracker;
+        [SerializeField] private AdMobIntegrationGate adMobGate;
 
         private GUIStyle panelStyle;
         private GUIStyle labelStyle;
+        private GUIStyle rewardButtonStyle;
 
         private void Awake()
         {
@@ -23,6 +25,7 @@ namespace StreetKings3D
             if (raceProgress == null) raceProgress = FindObjectOfType<RaceProgress>();
             if (playerProgress == null) playerProgress = FindObjectOfType<PlayerProgress>();
             if (missionTracker == null) missionTracker = FindObjectOfType<MissionProgressTracker>();
+            if (adMobGate == null) adMobGate = FindObjectOfType<AdMobIntegrationGate>();
         }
 
         private void Update()
@@ -32,6 +35,7 @@ namespace StreetKings3D
                 GameObject player = GameObject.FindGameObjectWithTag("Player");
                 if (player != null) playerBody = player.GetComponent<Rigidbody>();
             }
+            if (adMobGate == null) adMobGate = FindObjectOfType<AdMobIntegrationGate>();
         }
 
         private void OnGUI()
@@ -39,7 +43,7 @@ namespace StreetKings3D
             EnsureStyles();
             float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f);
             float width = 270f * scale;
-            float height = 170f * scale;
+            float height = 210f * scale;
             Color previousGuiColor = GUI.color;
             GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
             GUI.Box(new Rect(14f * scale, 14f * scale, width, height), GUIContent.none, panelStyle);
@@ -83,6 +87,14 @@ namespace StreetKings3D
                 "TIME  " + timeText, labelStyle);
             GUI.Label(new Rect(28f * scale, 134f * scale, width - 24f * scale, 25f * scale),
                 missionText, labelStyle);
+
+            if (Application.isMobilePlatform && adMobGate != null)
+            {
+                string rewardLabel = adMobGate.IsRewardedAdReady ? "WATCH AD  +$100" : "REWARDED AD LOADING...";
+                if (GUI.Button(new Rect(24f * scale, 166f * scale, width - 48f * scale, 34f * scale),
+                    rewardLabel, rewardButtonStyle))
+                    adMobGate.ShowRewardedAd();
+            }
         }
 
         private void EnsureStyles()
@@ -96,6 +108,9 @@ namespace StreetKings3D
             labelStyle.fontSize = Mathf.RoundToInt(18f * Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f));
             labelStyle.fontStyle = FontStyle.Bold;
             labelStyle.normal.textColor = Color.white;
+            rewardButtonStyle = new GUIStyle(GUI.skin.button);
+            rewardButtonStyle.fontSize = Mathf.RoundToInt(14f * Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f));
+            rewardButtonStyle.fontStyle = FontStyle.Bold;
         }
     }
 }
