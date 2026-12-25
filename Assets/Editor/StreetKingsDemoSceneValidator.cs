@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -59,6 +60,7 @@ public static class StreetKingsDemoSceneValidator
                 issues.Add("Player car is missing WheelVisuals.");
             if (player.GetComponent<CarPaintCustomization>() == null)
                 issues.Add("Player car is missing CarPaintCustomization.");
+            ValidatePlayerCar(player, issues);
         }
         CheckComponent<Rigidbody>(objects, "Player/traffic rigidbody", issues);
         CheckComponent<CameraFollow>(objects, "Follow camera", issues);
@@ -78,6 +80,9 @@ public static class StreetKingsDemoSceneValidator
         int checkpointCount = CountComponents<RaceCheckpoint>(objects);
         if (checkpointCount < 3)
             issues.Add("Expected at least 3 race checkpoints, found " + checkpointCount + ".");
+        ValidateRaceWiring(objects, checkpointCount, issues);
+        ValidateGarageWiring(objects, issues);
+        ValidateCameraTarget(objects, player, issues);
 
         int trafficCount = CountComponents<TrafficWaypointAI>(objects);
         if (trafficCount < 2)
@@ -99,6 +104,142 @@ public static class StreetKingsDemoSceneValidator
             EditorSceneManager.CloseScene(scene, true);
 
         ShowResults(issues);
+    }
+
+
+    private static void ValidatePlayerCar(GameObject player, List<string> issues)
+    {
+        ArcadeCarController controller = player.GetComponent<ArcadeCarController>();
+        if (controller != null)
+        {
+            SerializedObject data = new SerializedObject(controller);
+            foreach (string wheelName in new[] { "frontLeft", "frontRight", "rearLeft", "rearRight" })
+            {
+                SerializedProperty wheel = data.FindProperty(wheelName);
+                if (wheel == null || wheel.objectReferenceValue == null)
+                    issues.Add("Player car ArcadeCarController is missing WheelCollider: " + wheelName + ".");
+                else
+                {
+                    WheelCollider collider = wheel.objectReferenceValue as WheelCollider;
+                    if (collider != null && collider.attachedRigidbody != player.GetComponent<Rigidbody>())
+                        issues.Add("Player car WheelCollider " + wheelName + " is not attached to the Player Rigidbody.");
+                }
+            }
+        }
+
+        WheelVisuals visuals = player.GetComponent<WheelVisuals>();
+        if (visuals != null)
+        {
+            SerializedProperty wheels = new SerializedObject(visuals).FindProperty("wheels");
+            if (wheels == null || wheels.arraySize < 4)
+                issues.Add("Player car WheelVisuals must have four wheel entries.");
+            else
+            {
+                for (int i = 0; i < wheels.arraySize; i++)
+                {
+                    SerializedProperty item = wheels.GetArrayElementAtIndex(i);
+                    if (item.FindPropertyRelative("collider").objectReferenceValue == null ||
+                        item.FindPropertyRelative("mesh").objectReferenceValue == null)
+                        issues.Add("Player car WheelVisuals entry " + (i + 1) + " is missing a collider or mesh.");
+                }
+            }
+        }
+    }
+
+    private static void ValidateRaceWiring(List<GameObject> objects, int checkpointCount, List<string> issues)
+    {
+        RaceProgress race = null;
+        foreach (GameObject item in objects)
+        {
+            race = item.GetComponent<RaceProgress>();
+            if (race != null) break;
+        }
+        if (race == null) return;
+
+        SerializedObject raceData = new SerializedObject(race);
+        SerializedProperty total = raceData.FindProperty("totalCheckpoints");
+        SerializedProperty progress = raceData.FindProperty("playerProgress");
+        SerializedProperty missions = raceData.FindProperty("missionTracker");
+        if (total == null || total.intValue != checkpointCount)
+            issues.Add("RaceProgress totalCheckpoints must match the number of checkpoint objects.");
+        if (progress == null || progress.objectReferenceValue == null)
+            issues.Add("RaceProgress is missing its PlayerProgress reference.");
+        if (missions == null || missions.objectReferenceValue == null)
+            issues.Add("RaceProgress is missing its MissionProgressTracker reference.");
+
+        HashSet<int> indices = new HashSet<int>();
+        foreach (GameObject item in objects)
+        {
+            RaceCheckpoint checkpoint = item.GetComponent<RaceCheckpoint>();
+            if (checkpoint == null) continue;
+            SerializedObject checkpointData = new SerializedObject(checkpoint);
+            int index = checkpointData.FindProperty("checkpointIndex").intValue;
+            UnityEngine.Object linkedRace = checkpointData.FindProperty("raceProgress").objectReferenceValue;
+            if (!indices.Add(index))
+                issues.Add("Duplicate race checkpoint index " + index + ".");
+            if (linkedRace != race)
+                issues.Add("Checkpoint " + index + " does not reference the scene RaceProgress.");
+        }
+        for (int i = 0; i < checkpointCount; i++)
+            if (!indices.Contains(i))
+                issues.Add("Race checkpoint index " + i + " is missing.");
+    }
+
+    private static void ValidateGarageWiring(List<GameObject> objects, List<string> issues)
+    {
+        CarGarageManager garage = null;
+        foreach (GameObject item in objects)
+        {
+            garage = item.GetComponent<CarGarageManager>();
+            if (garage != null) break;
+        }
+        if (garage == null) return;
+
+        SerializedObject data = new SerializedObject(garage);
+        SerializedProperty progress = data.FindProperty("playerProgress");
+        SerializedProperty spawn = data.FindProperty("spawnPoint");
+        SerializedProperty cars = data.FindProperty("cars");
+        if (progress == null || progress.objectReferenceValue == null)
+            issues.Add("CarGarageManager is missing PlayerProgress.");
+        if (spawn == null || spawn.objectReferenceValue == null)
+            issues.Add("CarGarageManager is missing its spawn point.");
+        if (cars == null || cars.arraySize == 0)
+        {
+            issues.Add("CarGarageManager has no configured cars.");
+            return;
+        }
+
+        HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < cars.arraySize; i++)
+        {
+            SerializedProperty entry = cars.GetArrayElementAtIndex(i);
+            string id = entry.FindPropertyRelative("carId").stringValue;
+            GameObject prefab = entry.FindPropertyRelative("carPrefab").objectReferenceValue as GameObject;
+            if (string.IsNullOrWhiteSpace(id) || !ids.Add(id.Trim()))
+                issues.Add("Garage car " + (i + 1) + " has an empty or duplicate ID.");
+            if (prefab == null)
+            {
+                issues.Add("Garage car " + (i + 1) + " has no prefab.");
+                continue;
+            }
+            if (prefab.GetComponent<Rigidbody>() == null ||
+                prefab.GetComponent<ArcadeCarController>() == null ||
+                prefab.GetComponent<CarPaintCustomization>() == null)
+                issues.Add("Garage prefab '" + id + "' is missing Rigidbody, ArcadeCarController or CarPaintCustomization.");
+        }
+    }
+
+    private static void ValidateCameraTarget(List<GameObject> objects, GameObject player, List<string> issues)
+    {
+        if (player == null) return;
+        foreach (GameObject item in objects)
+        {
+            CameraFollow camera = item.GetComponent<CameraFollow>();
+            if (camera == null) continue;
+            SerializedProperty target = new SerializedObject(camera).FindProperty("target");
+            if (target == null || target.objectReferenceValue != player.transform)
+                issues.Add("CameraFollow target is not assigned to the Player car.");
+        }
     }
 
     private static void CheckComponent<T>(List<GameObject> objects, string label, List<string> issues)
