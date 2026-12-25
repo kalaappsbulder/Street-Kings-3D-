@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -17,6 +18,8 @@ namespace StreetKings3D
         private bool completed;
         private float raceStartedAt;
         private int finalElapsedMilliseconds;
+
+        public event Action RaceCompleted;
 
         public int NextCheckpoint => nextCheckpoint;
         public int TotalCheckpoints => Mathf.Max(1, totalCheckpoints);
@@ -51,6 +54,7 @@ namespace StreetKings3D
                 if (missionTracker != null)
                     missionTracker.AddProgress(firstRaceMissionIndex);
                 onRaceCompleted?.Invoke();
+                RaceCompleted?.Invoke();
                 Debug.Log("Race complete! Reward: " + completionReward +
                           " | Time: " + (ElapsedMilliseconds / 1000f).ToString("F2") + "s", this);
             }
