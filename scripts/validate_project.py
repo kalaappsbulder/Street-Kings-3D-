@@ -11,6 +11,7 @@ REQUIRED = [
     "Assets/Scripts/UI/RaceHud.cs",
     "Assets/Scripts/UI/PauseMenuController.cs",
     "Assets/Scripts/UI/MainMenuController.cs",
+    "Assets/Scripts/UI/GarageMenuController.cs",
     "Assets/Scripts/Vehicle/MobileDriveInput.cs",
     "Assets/Scripts/Vehicle/CameraFollow.cs",
     "Assets/Scripts/Vehicle/WheelVisuals.cs",
@@ -83,6 +84,17 @@ if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new Ga
 
 if "CreateTraffic();" not in builder or "TrafficWaypointAI" not in builder or "CreateTrafficCar(" not in builder:
     raise SystemExit("Demo scene does not create and configure traffic waypoint cars")
+
+if "CreateGarage(car);" not in builder or "PrefabUtility.SaveAsPrefabAsset" not in builder or "GarageMenuController" not in builder:
+    raise SystemExit("Demo scene does not create car prefabs and wire the garage UI")
+
+if "replacement.tag = \"Player\"" not in garage or "cameraFollow.SetTarget(replacement.transform)" not in garage:
+    raise SystemExit("Garage car selection does not update the active player and camera")
+
+garage_ui = (ROOT / "Assets/Scripts/UI/GarageMenuController.cs").read_text(encoding="utf-8")
+for token in ("TryBuy(", "SelectCar(", "GARAGE", "AVAILABLE CASH"):
+    if token not in garage_ui:
+        raise SystemExit("Garage UI is missing required interaction: " + token)
 
 if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
     raise SystemExit("Race completion is not connected to mission progression")
