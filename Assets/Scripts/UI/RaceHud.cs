@@ -43,7 +43,7 @@ namespace StreetKings3D
             EnsureStyles();
             float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f);
             float width = 270f * scale;
-            float height = 210f * scale;
+            float height = 250f * scale;
             Color previousGuiColor = GUI.color;
             GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
             // Keep the HUD below the top-anchored AdMob banner on phones.
@@ -97,6 +97,11 @@ namespace StreetKings3D
                 if (GUI.Button(new Rect(24f * scale, topInset + 152f * scale, width - 48f * scale, 34f * scale),
                     rewardLabel, rewardButtonStyle))
                     adMobGate.ShowRewardedAd();
+
+                if (adMobGate.IsPrivacyOptionsRequired && GUI.Button(
+                    new Rect(24f * scale, topInset + 190f * scale, width - 48f * scale, 34f * scale),
+                    "AD PRIVACY OPTIONS", rewardButtonStyle))
+                    adMobGate.ShowPrivacyOptions();
             }
         }
 
