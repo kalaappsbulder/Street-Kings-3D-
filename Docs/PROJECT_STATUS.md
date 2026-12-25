@@ -14,7 +14,7 @@ Last updated: 2026-12-25
 - Runtime placeholder city block generator.
 - Local offline cash/race-count/best-time save with invalid-value repair and overflow guards.
 - Basic selectable car body paint colors.
-- Offline garage data layer for car ownership, cash purchases and prefab-based selection (requires car prefabs and UI wiring).
+- Offline garage UI with cash balance, car purchase and selection; the demo scene generator creates three primitive car prefabs and paint materials, and swaps the active player car/camera target.
 - Offline mission progress tracker with configurable objectives and one-time cash rewards; the demo race grants the configured first-race mission on completion.
 - Waypoint-following traffic AI configured by the generated demo scene with two primitive traffic cars on opposite waypoint routes.
 - AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
@@ -26,7 +26,7 @@ Last updated: 2026-12-25
 - The generated scene has not yet been opened, compiled or play-tested in the Unity Editor. The scene builder also attaches the title and pause overlays. The demo scene builder now configures a first-race mission reward and keeps placeholder city blocks away from the test road.
 - Race rewards and timing are wired in code but still need an in-Editor play test.
 - Production car models, textures, sound, polished city art, pedestrians, AI opponents and authored mission content.
-- Garage screens, configured car prefabs, upgrade/economy balancing and scene wiring for the new garage/mission/traffic components.
+- Production car models, upgrades, deeper economy balancing and garage polish; current garage uses three generated greybox car prefabs.
 - Online multiplayer service, matchmaking, authoritative server and anti-cheat.
 - Actual Google Mobile Ads SDK adapter, real ad units, consent and privacy implementation. The current AdMob scripts are a safe configuration scaffold only; they do not display ads yet.
 - Unity automated tests, Android device testing and signed Android APK/AAB release artifacts.
