@@ -66,3 +66,12 @@ Do not mark the project complete until the Unity project opens without errors, t
 - The owner-provided Android App ID still must be entered in Assets > Google Mobile Ads > Settings inside Unity. Package resolution, Unity compilation and scene validation have not yet been run in this environment.
 - The gate now implements a top-anchored banner, an interstitial opportunity after every third completed race, and a rewarded HUD action that grants the configured cash only from the SDK reward callback. Google test ad units are enabled by default; production IDs are stored in AdMobSetup and are not selected by default.
 - Consent/privacy, Unity package resolution and C# compilation, generated-scene validation, test-ad callback verification and physical Android testing remain outstanding. Ads are not confirmed live.
+
+
+## Phone-only cloud QA build update
+
+- Added `Assets/Editor/StreetKingsCloudBuild.cs`: a Unity batch-mode entry point that generates the demo scene, applies Android API 24/35, landscape, IL2CPP and ARM64 settings, configures the Google Mobile Ads Android App ID through the plugin's settings loader, then creates a development/test APK at `build/Android/StreetKings3D-QA.apk`.
+- Added **Android cloud QA APK (manual, approval-gated)** GitHub Actions workflow. It uses GameCI Unity 2022.3.62f1, uploads the QA APK as a seven-day artifact, and requires both explicit manual `confirm_apk_build=true` approval and the owner's `UNITY_LICENSE`, `UNITY_EMAIL`, and `UNITY_PASSWORD` Actions secrets. Pushes never build an APK. The QA APK is development-signed/test-only, not a Play Store release.
+- The repository sanity workflow passed on the new cloud-build wiring (run #319). The Unity Editor workflow still skipped its actual compile job because Unity license secrets are not configured. No APK has been built yet.
+- GitHub only allows manually dispatching a workflow after it exists on the repository's default branch. The workflow is currently on `fix/gameplay-audit-step2`; the open project PR must be merged by the owner before the Actions UI can launch it from the default branch. Do not merge without explicit owner approval.
+- The remaining hard prerequisite is a Unity Personal activation `.ulf` plus Unity account email/password saved directly as GitHub Actions secrets. Never share these credentials in chat.
