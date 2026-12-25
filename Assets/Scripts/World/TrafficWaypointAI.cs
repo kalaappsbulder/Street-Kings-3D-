@@ -14,6 +14,7 @@ namespace StreetKings3D
 
         private Rigidbody body;
         private int targetIndex;
+        private bool routeFinished;
 
         private void Awake()
         {
@@ -23,28 +24,50 @@ namespace StreetKings3D
 
         private void FixedUpdate()
         {
-            if (waypoints == null || waypoints.Length == 0 || waypoints[targetIndex] == null) return;
+            if (routeFinished || !TryFindWaypoint(0)) return;
 
             Vector3 toTarget = waypoints[targetIndex].position - transform.position;
             toTarget.y = 0f;
-            if (toTarget.magnitude <= reachDistance)
+            if (toTarget.magnitude <= Mathf.Max(0.5f, reachDistance))
             {
-                targetIndex++;
-                if (targetIndex >= waypoints.Length)
+                if (!TryFindWaypoint(targetIndex + 1))
                 {
-                    if (!loop) { enabled = false; body.velocity = Vector3.zero; return; }
-                    targetIndex = 0;
+                    routeFinished = true;
+                    body.velocity = Vector3.zero;
+                    enabled = false;
+                    return;
                 }
-                if (waypoints[targetIndex] == null) return;
                 toTarget = waypoints[targetIndex].position - transform.position;
                 toTarget.y = 0f;
             }
 
             if (toTarget.sqrMagnitude < 0.01f) return;
             Quaternion desired = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
-            body.MoveRotation(Quaternion.Slerp(body.rotation, desired, turnSpeed * Time.fixedDeltaTime));
-            Vector3 forwardVelocity = transform.forward * cruiseSpeed;
+            body.MoveRotation(Quaternion.Slerp(body.rotation, desired, Mathf.Max(0.01f, turnSpeed) * Time.fixedDeltaTime));
+            Vector3 forwardVelocity = transform.forward * Mathf.Max(0f, cruiseSpeed);
             body.velocity = new Vector3(forwardVelocity.x, body.velocity.y, forwardVelocity.z);
+        }
+
+        // Skips missing waypoint references safely and never loops indefinitely.
+        private bool TryFindWaypoint(int startIndex)
+        {
+            if (waypoints == null || waypoints.Length == 0) return false;
+            int count = waypoints.Length;
+            int first = Mathf.Clamp(startIndex, 0, count);
+            for (int offset = 0; offset < count; offset++)
+            {
+                int candidate = first + offset;
+                if (candidate >= count)
+                {
+                    if (!loop) return false;
+                    candidate %= count;
+                }
+                if (waypoints[candidate] == null) continue;
+                if (!loop && candidate < startIndex) return false;
+                targetIndex = candidate;
+                return true;
+            }
+            return false;
         }
     }
 }
