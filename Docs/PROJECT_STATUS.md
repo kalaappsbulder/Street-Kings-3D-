@@ -13,7 +13,7 @@ Last updated: 2026-12-25
 - Local offline cash/race-count/best-time save with invalid-value repair and overflow guards.
 - Basic selectable car body paint colors.
 - Offline garage data layer for car ownership, cash purchases and prefab-based selection (requires car prefabs and UI wiring).
-- Offline mission progress tracker with configurable objectives and one-time cash rewards.
+- Offline mission progress tracker with configurable objectives and one-time cash rewards; the demo race grants the configured first-race mission on completion.
 - Waypoint-following traffic vehicle AI component (requires traffic prefabs and waypoint setup).
 - AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
 - Unity Editor menu tool at **Street Kings > Build Demo Scene** that generates a primitive-based demo scene, player car with WheelColliders, follow camera, checkpoint route, placeholder city and on-screen touch buttons; it also adds the generated scene to Build Settings.
@@ -21,7 +21,7 @@ Last updated: 2026-12-25
 
 ## Not yet implemented or verified
 
-- The generated scene has not yet been opened, compiled or play-tested in the Unity Editor.
+- The generated scene has not yet been opened, compiled or play-tested in the Unity Editor. The demo scene builder now configures a first-race mission reward and keeps placeholder city blocks away from the test road.
 - Race rewards and timing are wired in code but still need an in-Editor play test.
 - Production car models, textures, sound, polished city art, pedestrians, AI opponents and authored mission content.
 - Garage screens, configured car prefabs, upgrade/economy balancing and scene wiring for the new garage/mission/traffic components.
