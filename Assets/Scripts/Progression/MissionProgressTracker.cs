@@ -63,8 +63,20 @@ namespace StreetKings3D
 
         private bool Valid(int index)
         {
-            return missions != null && index >= 0 && index < missions.Length &&
-                   missions[index] != null && !string.IsNullOrWhiteSpace(missions[index].missionId);
+            if (missions == null || index < 0 || index >= missions.Length ||
+                missions[index] == null || string.IsNullOrWhiteSpace(missions[index].missionId))
+                return false;
+
+            // Duplicate IDs share one PlayerPrefs key and could otherwise pay multiple rewards.
+            string id = missions[index].missionId.Trim();
+            for (int i = 0; i < missions.Length; i++)
+            {
+                if (i == index || missions[i] == null || string.IsNullOrWhiteSpace(missions[i].missionId))
+                    continue;
+                if (string.Equals(id, missions[i].missionId.Trim(), StringComparison.Ordinal))
+                    return false;
+            }
+            return true;
         }
     }
 }
