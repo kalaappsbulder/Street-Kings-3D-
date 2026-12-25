@@ -1,32 +1,62 @@
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace StreetKings3D
 {
     /// <summary>
-    /// Initializes the official Google Mobile Ads SDK after owner IDs are configured.
-    /// Ad format loading/showing is implemented in the dedicated ad-placement step.
+    /// Owns Android banner, interstitial and rewarded ad lifecycles.
+    /// Test ad units are enabled by default; disable only for a reviewed production build.
     /// </summary>
     public sealed class AdMobIntegrationGate : MonoBehaviour
     {
+        private const string TestBannerId = "ca-app-pub-3940256099942544/6300978111";
+        private const string TestInterstitialId = "ca-app-pub-3940256099942544/1033173712";
+        private const string TestRewardedId = "ca-app-pub-3940256099942544/5224354917";
+
         [SerializeField] private AdMobSetup setup;
-        [SerializeField] private UnityEvent onAdsConfigured;
-        [SerializeField] private UnityEvent onAdsNotReady;
-        [SerializeField] private UnityEvent onSdkInitialized;
+        [SerializeField] private bool useGoogleTestAds = true;
+        [Min(1)] [SerializeField] private int racesBetweenInterstitials = 3;
+        [Min(1)] [SerializeField] private int rewardedCashAmount = 100;
 
         private bool initializationStarted;
+        private int completedRacesSinceInterstitial;
+        private PlayerProgress playerProgress;
+        private RaceProgress raceProgress;
+
+#if UNITY_ANDROID
+        private BannerView bannerView;
+        private InterstitialAd interstitialAd;
+        private RewardedAd rewardedAd;
+#endif
 
         public bool IsConfigured => setup != null && setup.HasAndroidIds;
         public bool IsSdkInitialized { get; private set; }
+        public bool IsRewardedAdReady
+        {
+            get
+            {
+#if UNITY_ANDROID
+                return rewardedAd != null && rewardedAd.CanShowAd();
+#else
+                return false;
+#endif
+            }
+        }
+
+        private void Awake()
+        {
+            playerProgress = FindObjectOfType<PlayerProgress>();
+            raceProgress = FindObjectOfType<RaceProgress>();
+            if (raceProgress != null)
+                raceProgress.RaceCompleted += HandleRaceCompleted;
+        }
 
         private void Start()
         {
             if (!IsConfigured)
             {
                 Debug.LogWarning("AdMob is not activated: assign an AdMobSetup asset with all Android IDs.", this);
-                onAdsNotReady?.Invoke();
                 return;
             }
 
@@ -40,8 +70,6 @@ namespace StreetKings3D
             InitializeGoogleMobileAds();
 #elif UNITY_IOS
             Debug.LogWarning("iOS AdMob App ID is not configured yet; Android integration is the current target.", this);
-#else
-            Debug.Log("AdMob SDK initialization is not supported on this platform.", this);
 #endif
         }
 
@@ -56,50 +84,180 @@ namespace StreetKings3D
                 MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
                     IsSdkInitialized = status != null;
-                    if (IsSdkInitialized)
-                    {
-                        Debug.Log("Google Mobile Ads SDK initialized. Ad formats are not yet enabled.", this);
-                        onAdsConfigured?.Invoke();
-                        onSdkInitialized?.Invoke();
-                    }
-                    else
+                    if (!IsSdkInitialized)
                     {
                         Debug.LogError("Google Mobile Ads SDK initialization returned no status.", this);
-                        onAdsNotReady?.Invoke();
+                        return;
                     }
+
+                    Debug.Log("Google Mobile Ads SDK initialized.", this);
+                    RequestBanner();
+                    RequestInterstitial();
+                    RequestRewarded();
                 });
             });
         }
-#endif
+
+        private string BannerUnitId => useGoogleTestAds ? TestBannerId : setup.BannerAdUnitId;
+        private string InterstitialUnitId => useGoogleTestAds ? TestInterstitialId : setup.InterstitialAdUnitId;
+        private string RewardedUnitId => useGoogleTestAds ? TestRewardedId : setup.RewardedAdUnitId;
 
         public void RequestBanner()
         {
-            if (!IsSdkInitialized)
-            {
-                Debug.LogWarning("Banner ad unavailable until the Google Mobile Ads SDK initializes.", this);
-                return;
-            }
-            Debug.Log("SDK initialized. Banner placement implementation is scheduled for the ad-formats step.", this);
+            if (!IsSdkInitialized) return;
+            DestroyBanner();
+            bannerView = new BannerView(BannerUnitId, AdSize.Banner, AdPosition.Bottom);
+            bannerView.OnBannerAdLoaded += () => Debug.Log("AdMob banner loaded.", this);
+            bannerView.OnBannerAdLoadFailed += error => Debug.LogWarning("AdMob banner failed: " + error, this);
+            bannerView.LoadAd(new AdRequest());
         }
 
         public void RequestInterstitial()
         {
-            if (!IsSdkInitialized)
+            if (!IsSdkInitialized) return;
+            DestroyInterstitial();
+            InterstitialAd.Load(InterstitialUnitId, new AdRequest(), (InterstitialAd ad, LoadAdError error) =>
             {
-                Debug.LogWarning("Interstitial ad unavailable until the Google Mobile Ads SDK initializes.", this);
-                return;
-            }
-            Debug.Log("SDK initialized. Interstitial placement implementation is scheduled for the ad-formats step.", this);
+                MobileAdsEventExecutor.ExecuteInUpdate(() =>
+                {
+                    if (error != null || ad == null)
+                    {
+                        Debug.LogWarning("AdMob interstitial failed to load: " + error, this);
+                        return;
+                    }
+
+                    interstitialAd = ad;
+                    interstitialAd.OnAdFullScreenContentClosed += HandleInterstitialClosed;
+                    interstitialAd.OnAdFullScreenContentFailed += HandleInterstitialFailed;
+                    Debug.Log("AdMob interstitial loaded.", this);
+                });
+            });
         }
 
         public void RequestRewarded()
         {
-            if (!IsSdkInitialized)
+            if (!IsSdkInitialized) return;
+            DestroyRewarded();
+            RewardedAd.Load(RewardedUnitId, new AdRequest(), (RewardedAd ad, LoadAdError error) =>
             {
-                Debug.LogWarning("Rewarded ad unavailable until the Google Mobile Ads SDK initializes.", this);
+                MobileAdsEventExecutor.ExecuteInUpdate(() =>
+                {
+                    if (error != null || ad == null)
+                    {
+                        Debug.LogWarning("AdMob rewarded ad failed to load: " + error, this);
+                        return;
+                    }
+
+                    rewardedAd = ad;
+                    rewardedAd.OnAdFullScreenContentClosed += HandleRewardedClosed;
+                    rewardedAd.OnAdFullScreenContentFailed += HandleRewardedFailed;
+                    Debug.Log("AdMob rewarded ad loaded.", this);
+                });
+            });
+        }
+
+        public void ShowRewardedAd()
+        {
+            if (!IsRewardedAdReady)
+            {
+                Debug.LogWarning("Rewarded ad is not ready yet. Please try again later.", this);
+                if (IsSdkInitialized && rewardedAd == null) RequestRewarded();
                 return;
             }
-            Debug.Log("SDK initialized. Rewarded placement implementation is scheduled for the ad-formats step.", this);
+
+            rewardedAd.Show((Reward reward) =>
+            {
+                MobileAdsEventExecutor.ExecuteInUpdate(() =>
+                {
+                    if (playerProgress == null) playerProgress = FindObjectOfType<PlayerProgress>();
+                    if (playerProgress != null)
+                    {
+                        playerProgress.GrantCash(Mathf.Max(1, rewardedCashAmount));
+                        Debug.Log("Rewarded ad completed. Added $" + Mathf.Max(1, rewardedCashAmount) + " cash.", this);
+                    }
+                    else
+                    {
+                        Debug.LogError("Rewarded ad completed but PlayerProgress was not found; reward could not be saved.", this);
+                    }
+                });
+            });
+        }
+
+        private void HandleRaceCompleted()
+        {
+            completedRacesSinceInterstitial++;
+            int interval = Mathf.Max(1, racesBetweenInterstitials);
+            if (completedRacesSinceInterstitial < interval) return;
+
+            completedRacesSinceInterstitial = 0;
+            if (interstitialAd != null && interstitialAd.CanShowAd())
+            {
+                interstitialAd.Show();
+            }
+            else
+            {
+                Debug.Log("Interstitial is not ready at the race break; no ad was shown.", this);
+                RequestInterstitial();
+            }
+        }
+
+        private void HandleInterstitialClosed()
+        {
+            DestroyInterstitial();
+            RequestInterstitial();
+        }
+
+        private void HandleInterstitialFailed(AdError error)
+        {
+            Debug.LogWarning("AdMob interstitial failed to open: " + error, this);
+            DestroyInterstitial();
+            RequestInterstitial();
+        }
+
+        private void HandleRewardedClosed()
+        {
+            DestroyRewarded();
+            RequestRewarded();
+        }
+
+        private void HandleRewardedFailed(AdError error)
+        {
+            Debug.LogWarning("AdMob rewarded ad failed to open: " + error, this);
+            DestroyRewarded();
+            RequestRewarded();
+        }
+
+        private void DestroyBanner()
+        {
+            if (bannerView == null) return;
+            bannerView.Destroy();
+            bannerView = null;
+        }
+
+        private void DestroyInterstitial()
+        {
+            if (interstitialAd == null) return;
+            interstitialAd.Destroy();
+            interstitialAd = null;
+        }
+
+        private void DestroyRewarded()
+        {
+            if (rewardedAd == null) return;
+            rewardedAd.Destroy();
+            rewardedAd = null;
+        }
+#endif
+
+        private void OnDestroy()
+        {
+            if (raceProgress != null)
+                raceProgress.RaceCompleted -= HandleRaceCompleted;
+#if UNITY_ANDROID
+            DestroyBanner();
+            DestroyInterstitial();
+            DestroyRewarded();
+#endif
         }
     }
 }
