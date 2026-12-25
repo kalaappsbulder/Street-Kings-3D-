@@ -55,3 +55,13 @@ The generated content is a greybox prototype, not finished production art. If Un
 ## Release gate
 
 Do not mark the project complete until the Unity project opens without errors, the generated scene is play-tested, all advertised systems are implemented, Android builds succeed, and gameplay is tested on supported physical devices. Multiplayer and ads require external service setup. Signing credentials must remain outside the repository.
+
+
+## AdMob SDK integration update
+
+- Added the official Google Mobile Ads Unity package 11.8.0 through the OpenUPM scoped registry; the package metadata targets Unity 2022.3.
+- Updated the Android minimum API baseline to 24, matching the current Google Mobile Ads Unity quick-start requirements.
+- AdMobIntegrationGate now initializes the official SDK on Android after a configured AdMobSetup asset is assigned.
+- Demo scene generation now creates Assets/Settings/AdMobSetup.asset and wires the SDK gate; the scene validator checks the setup asset and IDs.
+- The owner-provided Android App ID still must be entered in Assets > Google Mobile Ads > Settings inside Unity. Package resolution, Unity compilation and scene validation have not yet been run in this environment.
+- Banner, interstitial and rewarded loading/showing, consent/privacy, and test-ad/device verification remain for their dedicated steps. Ads are not confirmed live.
