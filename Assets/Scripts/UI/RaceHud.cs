@@ -90,7 +90,7 @@ namespace StreetKings3D
 
             if (Application.isMobilePlatform && adMobGate != null)
             {
-                string rewardLabel = adMobGate.IsRewardedAdReady ? "WATCH AD  +$100" : "REWARDED AD LOADING...";
+                string rewardLabel = adMobGate.IsRewardedAdReady ? "WATCH AD  +$" + adMobGate.RewardedCashAmount : "REWARDED AD LOADING...";
                 if (GUI.Button(new Rect(24f * scale, 166f * scale, width - 48f * scale, 34f * scale),
                     rewardLabel, rewardButtonStyle))
                     adMobGate.ShowRewardedAd();
