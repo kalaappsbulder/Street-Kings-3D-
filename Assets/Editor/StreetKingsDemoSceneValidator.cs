@@ -81,8 +81,11 @@ public static class StreetKingsDemoSceneValidator
         if (checkpointCount < 3)
             issues.Add("Expected at least 3 race checkpoints, found " + checkpointCount + ".");
         ValidateRaceWiring(objects, checkpointCount, issues);
+        ValidateMissionWiring(objects, issues);
         ValidateGarageWiring(objects, issues);
         ValidateCameraTarget(objects, player, issues);
+        ValidateTrafficRoutes(objects, issues);
+        ValidateTouchControls(objects, issues);
 
         int trafficCount = CountComponents<TrafficWaypointAI>(objects);
         if (trafficCount < 2)
@@ -227,6 +230,78 @@ public static class StreetKingsDemoSceneValidator
                 prefab.GetComponent<CarPaintCustomization>() == null)
                 issues.Add("Garage prefab '" + id + "' is missing Rigidbody, ArcadeCarController or CarPaintCustomization.");
         }
+    }
+
+
+    private static void ValidateMissionWiring(List<GameObject> objects, List<string> issues)
+    {
+        MissionProgressTracker tracker = null;
+        RaceProgress race = null;
+        foreach (GameObject item in objects)
+        {
+            if (tracker == null) tracker = item.GetComponent<MissionProgressTracker>();
+            if (race == null) race = item.GetComponent<RaceProgress>();
+        }
+        if (tracker == null) return;
+
+        SerializedProperty missions = new SerializedObject(tracker).FindProperty("missions");
+        if (missions == null || missions.arraySize == 0)
+        {
+            issues.Add("MissionProgressTracker has no configured missions.");
+            return;
+        }
+
+        HashSet<string> ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < missions.arraySize; i++)
+        {
+            SerializedProperty mission = missions.GetArrayElementAtIndex(i);
+            string id = mission.FindPropertyRelative("missionId").stringValue;
+            int target = mission.FindPropertyRelative("target").intValue;
+            int reward = mission.FindPropertyRelative("cashReward").intValue;
+            if (string.IsNullOrWhiteSpace(id) || !ids.Add(id.Trim()))
+                issues.Add("Mission " + (i + 1) + " has an empty or duplicate ID.");
+            if (target < 1) issues.Add("Mission '" + id + "' must have a target of at least one.");
+            if (reward < 0) issues.Add("Mission '" + id + "' has a negative cash reward.");
+        }
+
+        if (race != null)
+        {
+            int missionIndex = new SerializedObject(race).FindProperty("firstRaceMissionIndex").intValue;
+            if (missionIndex < 0 || missionIndex >= missions.arraySize)
+                issues.Add("RaceProgress firstRaceMissionIndex does not point to a configured mission.");
+        }
+    }
+
+    private static void ValidateTrafficRoutes(List<GameObject> objects, List<string> issues)
+    {
+        foreach (GameObject item in objects)
+        {
+            TrafficWaypointAI traffic = item.GetComponent<TrafficWaypointAI>();
+            if (traffic == null) continue;
+            if (item.GetComponent<Rigidbody>() == null)
+                issues.Add("Traffic car '" + item.name + "' is missing Rigidbody.");
+            SerializedProperty waypoints = new SerializedObject(traffic).FindProperty("waypoints");
+            if (waypoints == null || waypoints.arraySize < 2)
+            {
+                issues.Add("Traffic car '" + item.name + "' needs at least two waypoints.");
+                continue;
+            }
+            int assigned = 0;
+            for (int i = 0; i < waypoints.arraySize; i++)
+                if (waypoints.GetArrayElementAtIndex(i).objectReferenceValue != null) assigned++;
+            if (assigned < 2)
+                issues.Add("Traffic car '" + item.name + "' has fewer than two assigned waypoints.");
+        }
+    }
+
+    private static void ValidateTouchControls(List<GameObject> objects, List<string> issues)
+    {
+        int eventTriggers = CountComponents<UnityEngine.EventSystems.EventTrigger>(objects);
+        int raycasters = CountComponents<UnityEngine.UI.GraphicRaycaster>(objects);
+        if (eventTriggers < 4)
+            issues.Add("Mobile HUD must contain four hold-control EventTriggers; found " + eventTriggers + ".");
+        if (raycasters == 0)
+            issues.Add("Mobile HUD is missing a GraphicRaycaster.");
     }
 
     private static void ValidateCameraTarget(List<GameObject> objects, GameObject player, List<string> issues)
