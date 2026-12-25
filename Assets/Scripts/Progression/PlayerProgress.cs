@@ -34,6 +34,14 @@ namespace StreetKings3D
             Save();
         }
 
+        public void GrantCash(int amount)
+        {
+            if (Data == null) Load();
+            long updatedCash = (long)Data.cash + Mathf.Max(0, amount);
+            Data.cash = (int)Math.Min(int.MaxValue, Math.Max(0L, updatedCash));
+            Save();
+        }
+
         public bool TrySpendCash(int amount)
         {
             if (Data == null) Load();
