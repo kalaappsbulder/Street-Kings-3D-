@@ -1,5 +1,5 @@
 using System;
-using System;\nusing UnityEngine;
+using UnityEngine;
 using UnityEngine.Events;
 
 namespace StreetKings3D
@@ -13,7 +13,7 @@ namespace StreetKings3D
         [Min(0)] public int cashReward = 100;
     }
 
-    /// <summary>Simple offline mission objectives, progress and one-time rewards.</summary>
+    /// <summary>Simple offline mission objectives, progress and one-time cash rewards.</summary>
     public sealed class MissionProgressTracker : MonoBehaviour
     {
         [SerializeField] private PlayerProgress playerProgress;
@@ -34,23 +34,37 @@ namespace StreetKings3D
                 Mathf.Max(1, missions[index].target));
         }
 
-        public bool IsComplete(int index) => Valid(index) && GetProgress(index) >= Mathf.Max(1, missions[index].target);
+        public bool IsComplete(int index)
+        {
+            return Valid(index) && GetProgress(index) >= Mathf.Max(1, missions[index].target);
+        }
 
         public bool AddProgress(int index, int amount = 1)
         {
             if (!Valid(index) || IsComplete(index) || amount <= 0) return false;
-            int next = (int)Math.Min(Mathf.Max(1L, missions[index].target), (long)GetProgress(index) + amount);
-            PlayerPrefs.SetInt(Prefix + missions[index].missionId, next);
-            if (next >= Mathf.Max(1, missions[index].target))
+
+            StreetMission mission = missions[index];
+            int target = Mathf.Max(1, mission.target);
+            int next = (int)Math.Min((long)target, (long)GetProgress(index) + amount);
+            PlayerPrefs.SetInt(Prefix + mission.missionId, next);
+
+            if (next >= target)
             {
-                if (playerProgress != null) playerProgress.GrantCash(missions[index].cashReward);
+                if (playerProgress != null)
+                    playerProgress.GrantCash(Mathf.Max(0, mission.cashReward));
                 onMissionCompleted?.Invoke();
             }
+
             PlayerPrefs.Save();
             return true;
         }
 
         public string GetTitle(int index) => Valid(index) ? missions[index].title : string.Empty;
-        private bool Valid(int index) => missions != null && index >= 0 && index < missions.Length;
+
+        private bool Valid(int index)
+        {
+            return missions != null && index >= 0 && index < missions.Length &&
+                   missions[index] != null && !string.IsNullOrWhiteSpace(missions[index].missionId);
+        }
     }
 }
