@@ -1,6 +1,9 @@
 name: Android cloud QA APK (manual, approval-gated)
 
 on:
+  push:
+    branches:
+      - fix/gameplay-audit-step2
   workflow_dispatch:
     inputs:
       confirm_apk_build:
