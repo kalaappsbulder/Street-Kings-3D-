@@ -8,6 +8,7 @@ namespace StreetKings3D
         [SerializeField] private Rigidbody playerBody;
         [SerializeField] private RaceProgress raceProgress;
         [SerializeField] private PlayerProgress playerProgress;
+        [SerializeField] private MissionProgressTracker missionTracker;
 
         private GUIStyle panelStyle;
         private GUIStyle labelStyle;
@@ -21,6 +22,7 @@ namespace StreetKings3D
             }
             if (raceProgress == null) raceProgress = FindObjectOfType<RaceProgress>();
             if (playerProgress == null) playerProgress = FindObjectOfType<PlayerProgress>();
+            if (missionTracker == null) missionTracker = FindObjectOfType<MissionProgressTracker>();
         }
 
         private void Update()
@@ -37,7 +39,7 @@ namespace StreetKings3D
             EnsureStyles();
             float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f);
             float width = 270f * scale;
-            float height = 142f * scale;
+            float height = 170f * scale;
             Color previousGuiColor = GUI.color;
             GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
             GUI.Box(new Rect(14f * scale, 14f * scale, width, height), GUIContent.none, panelStyle);
@@ -50,6 +52,25 @@ namespace StreetKings3D
                 raceProgress.IsCompleted ? "RACE COMPLETE" :
                 "Checkpoint " + Mathf.Min(raceProgress.NextCheckpoint + 1, raceProgress.TotalCheckpoints) +
                 "/" + raceProgress.TotalCheckpoints;
+            string missionText = "MISSION  NONE";
+            if (missionTracker != null)
+            {
+                bool foundMission = false;
+                for (int i = 0; i < missionTracker.MissionCount; i++)
+                {
+                    string title = missionTracker.GetTitle(i);
+                    int target = missionTracker.GetTarget(i);
+                    if (string.IsNullOrEmpty(title) || target <= 0) continue;
+                    foundMission = true;
+                    missionText = missionTracker.IsComplete(i)
+                        ? "MISSION COMPLETE"
+                        : "MISSION  " + title + " (" + missionTracker.GetProgress(i) + "/" + target + ")";
+                    if (!missionTracker.IsComplete(i)) break;
+                }
+                if (foundMission && missionText == "MISSION  NONE")
+                    missionText = "ALL MISSIONS COMPLETE";
+            }
+
             int elapsed = raceProgress != null ? raceProgress.ElapsedMilliseconds : 0;
             string timeText = string.Format("{0:00}:{1:00}.{2:00}",
                 elapsed / 60000, (elapsed / 1000) % 60, (elapsed / 10) % 100);
@@ -62,6 +83,8 @@ namespace StreetKings3D
                 raceText, labelStyle);
             GUI.Label(new Rect(28f * scale, 106f * scale, width - 24f * scale, 25f * scale),
                 "TIME  " + timeText, labelStyle);
+            GUI.Label(new Rect(28f * scale, 134f * scale, width - 24f * scale, 25f * scale),
+                missionText, labelStyle);
         }
 
         private void EnsureStyles()
