@@ -21,7 +21,7 @@ public static class StreetKingsAndroidReleaseSetup
         PlayerSettings.Android.bundleVersionCode = 1;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
-        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel35;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
 
@@ -29,7 +29,7 @@ public static class StreetKingsAndroidReleaseSetup
         Debug.Log("Street Kings Android release defaults configured. Confirm the application ID is available before publishing.");
         EditorUtility.DisplayDialog(
             "Android Settings Configured",
-            "Android defaults are configured for Street Kings 3D. Review the application ID and install Android Build Support, SDK/NDK and OpenJDK. No APK or AAB was built.",
+            "Android defaults are configured for Street Kings 3D (minimum API 24, target API 35). Review the application ID and install Android Build Support, SDK/NDK and OpenJDK. No APK or AAB was built.",
             "OK");
     }
 
