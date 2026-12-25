@@ -19,7 +19,7 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 
 ## Configure optional gameplay components
 
-- **Garage:** configure unique car IDs, unlock prices, actual car prefab assets and a spawn point on `CarGarageManager`. A polished garage screen is still outstanding.
+- **Garage:** the generated demo creates starter/street/sport placeholder car prefabs and a purchase/select overlay (open with GARAGE on touch or G in Editor). Replace placeholder cars with production prefabs, then adjust IDs, prices and spawn point on `CarGarageManager`.
 - **Paint:** assign the body renderers on each vehicle's `CarPaintCustomization`.
 - **Missions:** configure unique mission IDs, titles, targets and rewards on `MissionProgressTracker`. The demo scene includes a first-race objective.
 - **Traffic:** the generated demo includes two primitive traffic cars with Rigidbody and opposite waypoint routes. Replace them with production prefabs and tune routes, speeds and collision behavior before release.
