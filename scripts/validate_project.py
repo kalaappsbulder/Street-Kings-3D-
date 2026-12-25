@@ -69,6 +69,8 @@ for token in ("TryBuy(", "SelectCar(", "IsOwned("):
 missions = (ROOT / "Assets/Scripts/Progression/MissionProgressTracker.cs").read_text(encoding="utf-8")
 if "AddProgress(" not in missions or "GrantCash(" not in missions:
     raise SystemExit("Mission progression or reward integration is missing")
+if "missions[i].missionId.Trim()" not in missions or "StringComparison.Ordinal" not in missions:
+    raise SystemExit("Mission IDs are not checked for duplicates before reward progress is applied")
 
 hud = (ROOT / "Assets/Scripts/UI/RaceHud.cs").read_text(encoding="utf-8")
 if "velocity.magnitude" not in hud or "TotalCheckpoints" not in hud or "ElapsedMilliseconds" not in hud:
