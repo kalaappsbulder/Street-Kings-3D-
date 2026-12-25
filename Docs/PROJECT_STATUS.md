@@ -85,3 +85,9 @@ Do not mark the project complete until the Unity project opens without errors, t
 - The cloud build method's reflection-based App ID setup was checked against Google's v11.8.0 plugin source: LoadInstance() is internal static and GoogleMobileAdsAndroidAppId is a public writable property. This source-level compatibility check does not replace Unity compilation.
 - The repository contains only ProjectSettings/ProjectVersion.txt; it does not currently contain a committed ProjectSettings.asset. The QA build helper therefore sets the provisional Android application ID to com.kalaapps.streetkings3d. Confirm this exact package ID in the Play Console before any store release; changing it after publication creates a different Android app identity.
 - Current workflow runs are repository/static checks only. Unity compilation, generated-scene validation, Android packaging, installation, gameplay, and real ad/consent testing remain unverified.
+
+## Follow-up CI run after this audit
+
+- Repository checks run #325: passed.
+- Unity Editor validation run #21: license-prerequisite check passed, actual Unity Editor compile/EditMode job skipped because the required secrets are still missing.
+- Android cloud QA APK run #2: guard checks passed; APK job skipped because the manual approval input was false/absent and Unity secrets were missing. No build was launched.
