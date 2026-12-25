@@ -45,7 +45,7 @@ The repository now declares the official Google Mobile Ads Unity plugin **11.8.0
 Complete these Unity Editor steps after opening the project:
 1. Allow Unity Package Manager to resolve `com.google.ads.mobile` 11.8.0 and its External Dependency Manager dependency. Resolve any package/import errors before continuing.
 2. Run **Street Kings > Build Demo Scene**. This creates the AdMob setup asset and assigns it to the scene's AdMob integration gate.
-3. Open **Assets > Google Mobile Ads > Settings** and enter the Android App ID from `Assets/Settings/AdMobSetup.asset` (the same owner-provided App ID). Save the SDK settings.
+3. Open **Assets > Google Mobile Ads > Settings** once so the plugin creates its settings asset, then run **Street Kings > Configure AdMob SDK App ID** to copy the owner-provided Android App ID into the SDK settings.
 4. Run **Street Kings > Validate Demo Scene** and confirm the AdMob setup check passes.
 5. Run **Street Kings > Configure Android Release Settings** and **Validate Android Release Settings**. Google Mobile Ads 11.8.0 requires Android API level 24 or higher; the release helper now selects API 24.
 6. Banner, Interstitial and Rewarded load/show handling, consent/privacy and test-ad verification are separate subsequent steps. Production ads must not be used for development testing.
