@@ -46,7 +46,9 @@ namespace StreetKings3D
             float height = 210f * scale;
             Color previousGuiColor = GUI.color;
             GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
-            GUI.Box(new Rect(14f * scale, 14f * scale, width, height), GUIContent.none, panelStyle);
+            // Keep the HUD below the top-anchored AdMob banner on phones.
+            float topInset = Application.isMobilePlatform ? 64f * scale : 14f * scale;
+            GUI.Box(new Rect(14f * scale, topInset, width, height), GUIContent.none, panelStyle);
             GUI.color = previousGuiColor;
 
             float speed = playerBody != null ? playerBody.velocity.magnitude * 3.6f : 0f;
@@ -77,21 +79,21 @@ namespace StreetKings3D
             string timeText = string.Format("{0:00}:{1:00}.{2:00}",
                 elapsed / 60000, (elapsed / 1000) % 60, (elapsed / 10) % 100);
 
-            GUI.Label(new Rect(28f * scale, 22f * scale, width - 24f * scale, 25f * scale),
+            GUI.Label(new Rect(28f * scale, topInset + 8f * scale, width - 24f * scale, 25f * scale),
                 "SPEED  " + Mathf.RoundToInt(speed) + " km/h", labelStyle);
-            GUI.Label(new Rect(28f * scale, 50f * scale, width - 24f * scale, 25f * scale),
+            GUI.Label(new Rect(28f * scale, topInset + 36f * scale, width - 24f * scale, 25f * scale),
                 "CASH  $" + cash, labelStyle);
-            GUI.Label(new Rect(28f * scale, 78f * scale, width - 24f * scale, 25f * scale),
+            GUI.Label(new Rect(28f * scale, topInset + 64f * scale, width - 24f * scale, 25f * scale),
                 raceText, labelStyle);
-            GUI.Label(new Rect(28f * scale, 106f * scale, width - 24f * scale, 25f * scale),
+            GUI.Label(new Rect(28f * scale, topInset + 92f * scale, width - 24f * scale, 25f * scale),
                 "TIME  " + timeText, labelStyle);
-            GUI.Label(new Rect(28f * scale, 134f * scale, width - 24f * scale, 25f * scale),
+            GUI.Label(new Rect(28f * scale, topInset + 120f * scale, width - 24f * scale, 25f * scale),
                 missionText, labelStyle);
 
             if (Application.isMobilePlatform && adMobGate != null)
             {
                 string rewardLabel = adMobGate.IsRewardedAdReady ? "WATCH AD  +$" + adMobGate.RewardedCashAmount : "REWARDED AD LOADING...";
-                if (GUI.Button(new Rect(24f * scale, 166f * scale, width - 48f * scale, 34f * scale),
+                if (GUI.Button(new Rect(24f * scale, topInset + 152f * scale, width - 48f * scale, 34f * scale),
                     rewardLabel, rewardButtonStyle))
                     adMobGate.ShowRewardedAd();
             }
