@@ -40,7 +40,7 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 
 ## AdMob handoff
 
-The repository now declares the official Google Mobile Ads Unity plugin **11.8.0** through the OpenUPM scoped registry. This plugin release declares Unity 2022.3 compatibility. The AdMob gate calls `MobileAds.Initialize()` on Android after it receives a configured setup asset. The demo-scene builder creates `Assets/Settings/AdMobSetup.asset` and wires the gate automatically. The owner-provided Android App ID and three ad unit IDs are prefilled in `AdMobSetup.cs`.
+The repository now declares the official Google Mobile Ads Unity plugin **11.8.0** through the OpenUPM scoped registry. This plugin release declares Unity 2022.3 compatibility. The AdMob gate updates Google UMP consent on every Android app launch, displays any required consent form, and calls `MobileAds.Initialize()` only when `ConsentInformation.CanRequestAds()` permits requests. The demo-scene builder creates `Assets/Settings/AdMobSetup.asset` and wires the gate automatically. The owner-provided Android App ID and three ad unit IDs are prefilled in `AdMobSetup.cs`.
 
 Complete these Unity Editor steps after opening the project:
 1. Allow Unity Package Manager to resolve `com.google.ads.mobile` 11.8.0 and its External Dependency Manager dependency. Resolve any package/import errors before continuing.
@@ -51,8 +51,9 @@ Complete these Unity Editor steps after opening the project:
 6. The generated scene's AdMob gate defaults to Google's official Android test ad unit IDs. It automatically loads a top banner and preloads interstitial/rewarded formats after SDK initialization. The mobile race HUD is offset below the banner; steering/throttle/brake buttons remain at the bottom of the screen.
 7. The interstitial is offered only after every third completed race (a natural break). The HUD shows a rewarded-ad button on mobile; the default reward is $100 cash and is granted only from Google's earned-reward callback.
 8. Keep **Use Google Test Ads** enabled during development. Do not click or test with live production ads. The owner IDs remain configured in AdMobSetup; the production switch is an Inspector setting on AdMobIntegrationGate and must only be changed after consent/privacy and device testing.
-9. Consent/privacy, Unity compilation, test-ad callback verification and physical Android testing remain release blockers. Ads are not confirmed live.
-10. A manual GitHub Actions workflow named **Unity Editor validation (no APK build)** is available at Actions. It runs GameCI's Unity EditMode test runner (including project import and script compilation) only when the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` repository Actions secrets are configured. It does not build an APK/AAB. Never share Unity credentials in chat or commit them.
+9. UMP consent is now requested on every Android app launch. If AdMob marks privacy options as required, the HUD exposes an **AD PRIVACY OPTIONS** entry point. The owner must still create and publish the appropriate privacy messages in AdMob > Privacy & messaging, configure the privacy policy and app disclosures, then test consent on-device.
+10. Unity compilation, test-ad callback verification and physical Android testing remain release blockers. Ads are not confirmed live.
+11. A manual GitHub Actions workflow named **Unity Editor validation (no APK build)** is available at Actions. It runs GameCI's Unity EditMode test runner (including project import and script compilation) only when the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` repository Actions secrets are configured. It does not build an APK/AAB. Never share Unity credentials in chat or commit them.
 
 ### Enable the cloud Unity Editor check
 
