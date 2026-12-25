@@ -30,6 +30,7 @@ namespace StreetKings3D
             float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.35f);
             if (!open)
             {
+                if (Time.timeScale <= 0f) return;
                 if (GUI.Button(new Rect(Screen.width - 190f * scale, 82f * scale,
                     170f * scale, 48f * scale), "GARAGE  [G]", buttonStyle))
                     open = true;
