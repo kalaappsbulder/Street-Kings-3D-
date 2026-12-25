@@ -40,7 +40,7 @@ namespace StreetKings3D
             }
 
             float width = Mathf.Min(520f * scale, Screen.width - 24f);
-            float height = Mathf.Min(430f * scale, Screen.height - 24f);
+            float height = Mathf.Min(460f * scale, Screen.height - 24f);
             Rect panel = new Rect((Screen.width - width) * 0.5f,
                 (Screen.height - height) * 0.5f, width, height);
             GUI.Box(panel, GUIContent.none);
@@ -61,7 +61,24 @@ namespace StreetKings3D
                 return;
             }
 
-            float y = panel.y + 92f;
+            int paintCount = garage.PaintCount;
+            GUI.enabled = paintCount > 0;
+            if (GUI.Button(new Rect(panel.x + 20f, panel.y + 86f, 82f, 32f), "PAINT -", buttonStyle))
+            {
+                int previous = (garage.SelectedPaintIndex - 1 + paintCount) % paintCount;
+                if (!garage.ApplyPaint(previous)) status = "Paint customization is unavailable on this car.";
+            }
+            if (GUI.Button(new Rect(panel.x + 108f, panel.y + 86f, 82f, 32f), "PAINT +", buttonStyle))
+            {
+                int next = (garage.SelectedPaintIndex + 1) % paintCount;
+                if (!garage.ApplyPaint(next)) status = "Paint customization is unavailable on this car.";
+            }
+            GUI.enabled = true;
+            GUI.Label(new Rect(panel.x + 198f, panel.y + 88f, width - 218f, 28f),
+                paintCount > 0 ? "COLOR " + (garage.SelectedPaintIndex + 1) + "/" + paintCount : "NO PAINT",
+                rowStyle);
+
+            float y = panel.y + 130f;
             for (int i = 0; i < garage.CarCount; i++)
             {
                 float rowHeight = 66f * scale;
