@@ -29,7 +29,10 @@ namespace StreetKings3D
             float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f);
             float width = 250f * scale;
             float height = 112f * scale;
+            Color previousGuiColor = GUI.color;
+            GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
             GUI.Box(new Rect(14f * scale, 14f * scale, width, height), GUIContent.none, panelStyle);
+            GUI.color = previousGuiColor;
 
             float speed = playerBody != null ? playerBody.velocity.magnitude * 3.6f : 0f;
             int cash = playerProgress != null && playerProgress.Data != null
