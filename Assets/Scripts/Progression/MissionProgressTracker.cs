@@ -30,7 +30,7 @@ namespace StreetKings3D
         public int GetProgress(int index)
         {
             if (!Valid(index)) return 0;
-            return Mathf.Clamp(PlayerPrefs.GetInt(Prefix + missions[index].missionId, 0), 0,
+            return Mathf.Clamp(PlayerPrefs.GetInt(Prefix + missions[index].missionId.Trim(), 0), 0,
                 Mathf.Max(1, missions[index].target));
         }
 
@@ -46,7 +46,7 @@ namespace StreetKings3D
             StreetMission mission = missions[index];
             int target = Mathf.Max(1, mission.target);
             int next = (int)Math.Min((long)target, (long)GetProgress(index) + amount);
-            PlayerPrefs.SetInt(Prefix + mission.missionId, next);
+            PlayerPrefs.SetInt(Prefix + mission.missionId.Trim(), next);
 
             if (next >= target)
             {
@@ -67,13 +67,13 @@ namespace StreetKings3D
                 missions[index] == null || string.IsNullOrWhiteSpace(missions[index].missionId))
                 return false;
 
-            // Duplicate IDs share one PlayerPrefs key and could otherwise pay multiple rewards.
+            // IDs are normalized and compared case-insensitively because they identify shared save keys.
             string id = missions[index].missionId.Trim();
             for (int i = 0; i < missions.Length; i++)
             {
                 if (i == index || missions[i] == null || string.IsNullOrWhiteSpace(missions[i].missionId))
                     continue;
-                if (string.Equals(id, missions[i].missionId.Trim(), StringComparison.Ordinal))
+                if (string.Equals(id, missions[i].missionId.Trim(), StringComparison.OrdinalIgnoreCase))
                     return false;
             }
             return true;
