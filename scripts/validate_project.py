@@ -108,6 +108,11 @@ if "public bool ApplyPaint(int index)" not in garage or "GetActivePaintCustomiza
 if "pauseMenu.SetPlayerBody(replacementBody)" not in garage or "public void SetPlayerBody(" not in pause:
     raise SystemExit("Garage car swaps do not refresh the pause/restart player reference")
 
+mobile_input = (ROOT / "Assets/Scripts/Vehicle/MobileDriveInput.cs").read_text(encoding="utf-8")
+for token in ("OnApplicationFocus(", "OnApplicationPause(", "OnDisable(", "ResetInput()"):
+    if token not in mobile_input:
+        raise SystemExit("Mobile input does not clear held controls after focus/pause changes: " + token)
+
 controller = (ROOT / "Assets/Scripts/Vehicle/ArcadeCarController.cs").read_text(encoding="utf-8")
 if "reverseRequested" not in controller or "driveInput = reverseRequested ? -brake : throttle" not in controller:
     raise SystemExit("Vehicle controller is missing low-speed reverse support")
