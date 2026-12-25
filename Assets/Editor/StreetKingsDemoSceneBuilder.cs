@@ -33,6 +33,7 @@ public static class StreetKingsDemoSceneBuilder
 
         CreateHud(input);
         new GameObject("Race HUD").AddComponent<RaceHud>();
+        new GameObject("Pause Menu").AddComponent<PauseMenuController>();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
 
