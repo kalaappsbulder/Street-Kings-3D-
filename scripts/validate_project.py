@@ -77,6 +77,8 @@ if "using GoogleMobileAds.Ump.Api;" not in ads or "ConsentInformation.Update(" n
     raise SystemExit("AdMob startup is missing the Google UMP consent update and required form flow")
 if "ConsentInformation.CanRequestAds()" not in ads or "ShowPrivacyOptionsForm(" not in ads:
     raise SystemExit("AdMob requests are not gated by consent or missing the privacy options form")
+if "enableUmpDebugSettings" not in ads or "forceEeaConsentForTesting" not in ads or "TestDeviceHashedIds" not in ads:
+    raise SystemExit("UMP test-device and forced-geography test settings are missing")
 if "BeginConsentFlow();" not in ads or "InitializeGoogleMobileAds();" not in ads:
     raise SystemExit("Google Mobile Ads SDK must initialize only after the consent decision")
 if "RaceCompleted?.Invoke()" not in race or "public event Action RaceCompleted" not in race:
