@@ -100,7 +100,7 @@ if "missionTracker.GetProgress(i)" not in hud or "MISSIONS  DONE" not in hud:
     raise SystemExit("Race HUD is missing mission progress/completion feedback")
 if "ShowRewardedAd()" not in hud or "WATCH AD" not in hud or "RewardedCashAmount" not in hud:
     raise SystemExit("Race HUD is missing its configured rewarded-ad interaction")
-if "topInset = Application.isMobilePlatform ? 64f * scale : 14f * scale" not in hud:
+if "topInset = Application.isMobilePlatform ? 64f * densityScale : 14f * scale" not in hud:
     raise SystemExit("Race HUD does not leave safe space below the top-anchored mobile banner")
 
 menu = (ROOT / "Assets/Scripts/UI/MainMenuController.cs").read_text(encoding="utf-8")
