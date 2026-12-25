@@ -16,12 +16,14 @@ namespace StreetKings3D
         private int nextCheckpoint;
         private bool completed;
         private float raceStartedAt;
+        private int finalElapsedMilliseconds;
 
         public int NextCheckpoint => nextCheckpoint;
         public int TotalCheckpoints => Mathf.Max(1, totalCheckpoints);
         public bool IsCompleted => completed;
-        public int ElapsedMilliseconds => raceStartedAt <= 0f
-            ? 0 : Mathf.Max(0, Mathf.RoundToInt((Time.time - raceStartedAt) * 1000f));
+        public int ElapsedMilliseconds => completed
+            ? finalElapsedMilliseconds
+            : raceStartedAt <= 0f ? 0 : Mathf.Max(0, Mathf.RoundToInt((Time.time - raceStartedAt) * 1000f));
 
         private void Awake()
         {
@@ -41,6 +43,8 @@ namespace StreetKings3D
             nextCheckpoint++;
             if (nextCheckpoint >= Mathf.Max(1, totalCheckpoints))
             {
+                finalElapsedMilliseconds = raceStartedAt <= 0f
+                    ? 0 : Mathf.Max(0, Mathf.RoundToInt((Time.time - raceStartedAt) * 1000f));
                 completed = true;
                 if (playerProgress != null)
                     playerProgress.CompleteRace(completionReward, ElapsedMilliseconds);
@@ -57,6 +61,7 @@ namespace StreetKings3D
             nextCheckpoint = 0;
             completed = false;
             raceStartedAt = 0f;
+            finalElapsedMilliseconds = 0;
         }
     }
 }
