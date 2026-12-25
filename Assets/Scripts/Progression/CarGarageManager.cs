@@ -37,6 +37,7 @@ namespace StreetKings3D
         private void Awake()
         {
             if (playerProgress == null) playerProgress = FindObjectOfType<PlayerProgress>();
+            activeCar = GameObject.FindGameObjectWithTag("Player");
         }
 
         public bool IsOwned(int index)
@@ -63,8 +64,16 @@ namespace StreetKings3D
             GameObject replacement = Instantiate(cars[index].carPrefab, position, rotation);
             if (replacement == null) return false;
 
-            if (activeCar != null) Destroy(activeCar);
+            replacement.tag = "Player";
+            GameObject previousCar = activeCar;
+            if (previousCar == null) previousCar = GameObject.FindGameObjectWithTag("Player");
             activeCar = replacement;
+
+            CameraFollow[] cameras = FindObjectsOfType<CameraFollow>();
+            foreach (CameraFollow cameraFollow in cameras)
+                if (cameraFollow != null) cameraFollow.SetTarget(replacement.transform);
+
+            if (previousCar != null && previousCar != replacement) Destroy(previousCar);
             PlayerPrefs.SetString(SelectedCarKey, cars[index].carId);
             PlayerPrefs.Save();
             return true;
