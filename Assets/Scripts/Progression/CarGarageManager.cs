@@ -23,6 +23,29 @@ namespace StreetKings3D
 
         public string SelectedCarId => PlayerPrefs.GetString(SelectedCarKey, cars != null && cars.Length > 0 && cars[0] != null ? cars[0].carId : "starter");
         public int CarCount => cars == null ? 0 : cars.Length;
+        public int PaintCount
+        {
+            get
+            {
+                CarPaintCustomization paint = GetActivePaintCustomization();
+                return paint != null ? paint.PaintCount : 0;
+            }
+        }
+        public int SelectedPaintIndex
+        {
+            get
+            {
+                CarPaintCustomization paint = GetActivePaintCustomization();
+                return paint == null || paint.PaintCount == 0
+                    ? 0 : Mathf.Clamp(paint.SelectedPaintIndex, 0, paint.PaintCount - 1);
+            }
+        }
+
+        public bool ApplyPaint(int index)
+        {
+            CarPaintCustomization paint = GetActivePaintCustomization();
+            return paint != null && paint.ApplyPaint(index);
+        }
         public int SelectedCarIndex
         {
             get
@@ -101,6 +124,12 @@ namespace StreetKings3D
 
         public string GetCarId(int index) => ValidIndex(index) ? cars[index].carId.Trim() : string.Empty;
         public int GetCarPrice(int index) => ValidIndex(index) ? Mathf.Max(0, cars[index].unlockPrice) : -1;
+
+        private CarPaintCustomization GetActivePaintCustomization()
+        {
+            if (activeCar == null) activeCar = GameObject.FindGameObjectWithTag("Player");
+            return activeCar != null ? activeCar.GetComponent<CarPaintCustomization>() : null;
+        }
 
         private bool HasDrivablePrefab(int index)
         {
