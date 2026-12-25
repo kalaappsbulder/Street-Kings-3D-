@@ -20,7 +20,7 @@ public static class StreetKingsAndroidReleaseSetup
         PlayerSettings.bundleVersion = "1.0.0";
         PlayerSettings.Android.bundleVersionCode = 1;
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
-        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel23;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
         PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
@@ -49,7 +49,7 @@ public static class StreetKingsAndroidReleaseSetup
         if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
             issues.Add("Set Android target architecture to ARM64.");
         if ((int)PlayerSettings.Android.minSdkVersion < (int)AndroidSdkVersions.AndroidApiLevel23)
-            issues.Add("Set Android minimum API level to 23 or higher.");
+            issues.Add("Set Android minimum API level to 24 or higher.");
         if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft &&
             PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeRight)
             issues.Add("Set the default orientation to landscape.");
