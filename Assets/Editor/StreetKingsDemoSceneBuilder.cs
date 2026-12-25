@@ -70,7 +70,7 @@ public static class StreetKingsDemoSceneBuilder
     {
         GameObject car = new GameObject("Player Car");
         car.tag = "Player";
-        car.transform.position = new Vector3(0f, 1.1f, -12f);
+        car.transform.position = new Vector3(0f, 0.36f, -12f);
         Rigidbody body = car.AddComponent<Rigidbody>();
         body.mass = 1250f;
         body.centerOfMass = new Vector3(0f, -0.35f, 0f);
@@ -242,8 +242,21 @@ public static class StreetKingsDemoSceneBuilder
 
     private static void AddEvent(EventTrigger trigger, EventTriggerType type, MobileDriveInput target, string method)
     {
+        System.Action action = method switch
+        {
+            "PressLeft" => target.PressLeft,
+            "ReleaseLeft" => target.ReleaseLeft,
+            "PressRight" => target.PressRight,
+            "ReleaseRight" => target.ReleaseRight,
+            "PressThrottle" => target.PressThrottle,
+            "ReleaseThrottle" => target.ReleaseThrottle,
+            "PressBrake" => target.PressBrake,
+            "ReleaseBrake" => target.ReleaseBrake,
+            _ => null
+        };
+        if (action == null) return;
         EventTrigger.Entry entry = new EventTrigger.Entry { eventID = type };
-        entry.callback.AddListener(_ => target.SendMessage(method, SendMessageOptions.DontRequireReceiver));
+        entry.callback.AddListener(_ => action());
         trigger.triggers.Add(entry);
     }
 
