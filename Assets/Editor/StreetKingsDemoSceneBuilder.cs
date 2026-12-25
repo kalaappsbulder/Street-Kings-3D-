@@ -40,6 +40,13 @@ public static class StreetKingsDemoSceneBuilder
         SerializedObject menuData = new SerializedObject(mainMenu);
         SetObject(menuData, "pauseMenu", pauseMenu);
         menuData.ApplyModifiedPropertiesWithoutUndo();
+
+        AdMobSetup adMobSetup = EnsureAdMobSetupAsset();
+        AdMobIntegrationGate adMobGate = new GameObject("AdMob Integration").AddComponent<AdMobIntegrationGate>();
+        SerializedObject adMobData = new SerializedObject(adMobGate);
+        SetObject(adMobData, "setup", adMobSetup);
+        adMobData.ApplyModifiedPropertiesWithoutUndo();
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
 
@@ -51,6 +58,23 @@ public static class StreetKingsDemoSceneBuilder
         AssetDatabase.SaveAssets();
         Debug.Log("Street Kings demo scene created at " + ScenePath +
                   ". Press Play to test keyboard controls; use on-screen buttons on touch devices.");
+    }
+
+    private static AdMobSetup EnsureAdMobSetupAsset()
+    {
+        const string folder = "Assets/Settings";
+        const string assetPath = folder + "/AdMobSetup.asset";
+        if (!AssetDatabase.IsValidFolder(folder))
+            AssetDatabase.CreateFolder("Assets", "Settings");
+
+        AdMobSetup setup = AssetDatabase.LoadAssetAtPath<AdMobSetup>(assetPath);
+        if (setup == null)
+        {
+            setup = ScriptableObject.CreateInstance<AdMobSetup>();
+            AssetDatabase.CreateAsset(setup, assetPath);
+            AssetDatabase.SaveAssets();
+        }
+        return setup;
     }
 
     private static void CreateLighting()
