@@ -92,7 +92,7 @@ if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new Ga
 android_setup = (ROOT / "Assets/Editor/StreetKingsAndroidReleaseSetup.cs").read_text(encoding="utf-8")
 for token in ("Configure Android Release Settings", "Validate Android Release Settings",
               "AndroidApiLevel23", "AndroidApiLevelAuto", "AndroidArchitecture.ARM64",
-              "ScriptingImplementation.IL2CPP", "LandscapeLeft"):
+              "ScriptingImplementation.IL2CPP", "LandscapeLeft", "BuildPipeline.IsBuildTargetSupported", "StreetKingsDemo.unity", "bundleVersionCode", "Regex.IsMatch"):
     if token not in android_setup:
         raise SystemExit("Android release setup is missing required configuration: " + token)
 if "BuildPipeline.BuildPlayer" in android_setup or "BuildPlayerOptions" in android_setup:
