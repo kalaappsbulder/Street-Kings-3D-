@@ -44,7 +44,7 @@ public static class StreetKingsAndroidReleaseSetup
             issues.Add("Set the Android scripting backend to IL2CPP.");
         if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
             issues.Add("Set Android target architecture to ARM64.");
-        if (PlayerSettings.Android.minSdkVersion < AndroidSdkVersions.AndroidApiLevel23)
+        if ((int)PlayerSettings.Android.minSdkVersion < (int)AndroidSdkVersions.AndroidApiLevel23)
             issues.Add("Set Android minimum API level to 23 or higher.");
         if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft &&
             PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeRight)
