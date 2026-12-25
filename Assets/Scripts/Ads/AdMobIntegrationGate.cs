@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
 using GoogleMobileAds.Ump.Api;
@@ -17,6 +18,10 @@ namespace StreetKings3D
 
         [SerializeField] private AdMobSetup setup;
         [SerializeField] private bool useGoogleTestAds = true;
+        [Header("UMP testing only - disable before release")]
+        [SerializeField] private bool enableUmpDebugSettings;
+        [SerializeField] private bool forceEeaConsentForTesting;
+        [SerializeField] private string umpTestDeviceHashedId;
         [Min(1)] [SerializeField] private int racesBetweenInterstitials = 3;
         [Min(1)] [SerializeField] private int rewardedCashAmount = 100;
 
@@ -84,6 +89,15 @@ namespace StreetKings3D
             if (consentFlowStarted) return;
             consentFlowStarted = true;
             ConsentRequestParameters requestParameters = new ConsentRequestParameters();
+            if (enableUmpDebugSettings)
+            {
+                ConsentDebugSettings debugSettings = new ConsentDebugSettings();
+                if (!string.IsNullOrWhiteSpace(umpTestDeviceHashedId))
+                    debugSettings.TestDeviceHashedIds = new List<string> { umpTestDeviceHashedId.Trim() };
+                if (forceEeaConsentForTesting)
+                    debugSettings.DebugGeography = DebugGeography.EEA;
+                requestParameters.ConsentDebugSettings = debugSettings;
+            }
             ConsentInformation.Update(requestParameters, OnConsentInfoUpdated);
         }
 
