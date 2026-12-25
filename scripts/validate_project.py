@@ -40,4 +40,19 @@ builder = (ROOT / "Assets/Editor/StreetKingsDemoSceneBuilder.cs").read_text(enco
 if "Street Kings/Build Demo Scene" not in builder or "StreetKingsDemo.unity" not in builder:
     raise SystemExit("Demo scene builder is missing its menu command or scene path")
 
-print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON and demo scene builder.")
+race = (ROOT / "Assets/Scripts/Racing/RaceProgress.cs").read_text(encoding="utf-8")
+for token in ("completionReward", "CompleteRace(", "ElapsedMilliseconds", "onRaceCompleted"):
+    if token not in race:
+        raise SystemExit("Race progression is missing required feature: " + token)
+
+if 'SetObject(progressData, "playerProgress", savedProgress)' not in builder:
+    raise SystemExit("Demo scene does not connect race completion to offline player progress")
+
+# Catch common accidental truncation in checked-in C# source. This is not a C# compiler.
+for path in REQUIRED:
+    if path.endswith(".cs"):
+        source = (ROOT / path).read_text(encoding="utf-8")
+        if source.count("{") != source.count("}"):
+            raise SystemExit("Unbalanced braces in C# source: " + path)
+
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, race rewards and demo scene builder.")
