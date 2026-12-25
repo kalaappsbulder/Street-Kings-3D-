@@ -7,7 +7,8 @@ Last updated: 2026-12-25
 - Unity 2022.3.62f1 project/package scaffold.
 - Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs and missing-wheel diagnostics.
 - Touch hold input state for steering, throttle and brake.
-- Runtime demo HUD showing speed, saved cash and checkpoint/race-complete status.
+- Runtime demo HUD showing speed, saved cash, checkpoint/race-complete status and elapsed race time.
+- Title overlay with Start Race, saved master volume and Quit; pause overlay with Resume and Restart Race.
 - Smooth third-person follow camera and wheel mesh pose synchronization.
 - Ordered trigger checkpoints, elapsed race timing, one-time race completion event, and offline cash/best-time reward integration.
 - Runtime placeholder city block generator.
@@ -22,11 +23,10 @@ Last updated: 2026-12-25
 
 ## Not yet implemented or verified
 
-- The generated scene has not yet been opened, compiled or play-tested in the Unity Editor. The demo scene builder now configures a first-race mission reward and keeps placeholder city blocks away from the test road.
+- The generated scene has not yet been opened, compiled or play-tested in the Unity Editor. The scene builder also attaches the title and pause overlays. The demo scene builder now configures a first-race mission reward and keeps placeholder city blocks away from the test road.
 - Race rewards and timing are wired in code but still need an in-Editor play test.
 - Production car models, textures, sound, polished city art, pedestrians, AI opponents and authored mission content.
 - Garage screens, configured car prefabs, upgrade/economy balancing and scene wiring for the new garage/mission/traffic components.
-- Complete garage UI, vehicle unlocks, upgrades and balanced economy.
 - Online multiplayer service, matchmaking, authoritative server and anti-cheat.
 - Actual Google Mobile Ads SDK adapter, real ad units, consent and privacy implementation. The current AdMob scripts are a safe configuration scaffold only; they do not display ads yet.
 - Unity automated tests, Android device testing and signed Android APK/AAB release artifacts.
@@ -43,6 +43,10 @@ Last updated: 2026-12-25
 8. Do not enable ad requests until the Google Mobile Ads Unity plugin, consent flow, and owner-provided IDs are installed and reviewed.
 
 The generated content is a greybox prototype, not finished production art. If Unity reports a compile or runtime issue, fix it before building Android.
+
+## Platform scope
+
+- Android is the current target. iOS is a future phase and has not been configured or tested.
 
 ## Release gate
 
