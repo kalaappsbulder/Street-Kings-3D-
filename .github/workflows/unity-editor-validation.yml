@@ -1,6 +1,9 @@
 name: Unity Editor validation (no APK build)
 
 on:
+  push:
+    branches:
+      - fix/gameplay-audit-step2
   workflow_dispatch:
 
 permissions:
@@ -8,32 +11,37 @@ permissions:
   checks: write
 
 jobs:
+  check-unity-license:
+    name: Check Unity cloud license prerequisites
+    runs-on: ubuntu-latest
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - name: Check required Unity secrets
+        id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "Unity license secrets are configured."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity Editor validation was skipped. Add UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD as repository Actions secrets, then push a new commit to this branch."
+          fi
+
   unity-editor-validation:
-    name: Unity 2022.3.62f1 EditMode validation
+    name: Unity 2022.3.62f1 import, compile and EditMode tests
+    needs: check-unity-license
+    if: needs.check-unity-license.outputs.available == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Check out project
         uses: actions/checkout@v4
         with:
           lfs: true
-
-      - name: Verify Unity license secrets are configured
-        id: license
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        run: |
-          missing=()
-          [ -n "$UNITY_LICENSE" ] || missing+=("UNITY_LICENSE")
-          [ -n "$UNITY_EMAIL" ] || missing+=("UNITY_EMAIL")
-          [ -n "$UNITY_PASSWORD" ] || missing+=("UNITY_PASSWORD")
-          if [ "${#missing[@]}" -ne 0 ]; then
-            echo "::error::Unity cloud validation cannot start. Missing GitHub Actions secrets: ${missing[*]}"
-            echo "Create these under Repository Settings > Secrets and variables > Actions."
-            exit 1
-          fi
-          echo "Unity license secrets are present."
 
       - name: Cache Unity Library
         uses: actions/cache@v4
@@ -63,3 +71,15 @@ jobs:
           name: unity-editmode-validation-results
           path: artifacts
           if-no-files-found: ignore
+
+  unity-license-not-configured:
+    name: Unity compile not run (license secrets missing)
+    needs: check-unity-license
+    if: needs.check-unity-license.outputs.available != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain the prerequisite
+        run: |
+          echo "No Unity Editor import or C# compilation was run."
+          echo "Add UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD to repository Actions secrets."
+          echo "This workflow never builds an APK or AAB."
