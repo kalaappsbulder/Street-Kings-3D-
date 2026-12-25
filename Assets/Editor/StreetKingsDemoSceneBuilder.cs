@@ -30,6 +30,7 @@ public static class StreetKingsDemoSceneBuilder
         MobileDriveInput input = new GameObject("Mobile Drive Input").AddComponent<MobileDriveInput>();
         CreateRaceRoute(car);
         CreateCityPlaceholder();
+        CreateTraffic();
 
         CreateHud(input);
         new GameObject("Race HUD").AddComponent<RaceHud>();
@@ -204,6 +205,46 @@ public static class StreetKingsDemoSceneBuilder
         city.transform.position = new Vector3(95f, 0f, 0f);
         ProceduralCityBlock generator = city.AddComponent<ProceduralCityBlock>();
         generator.Generate();
+    }
+
+
+    private static void CreateTraffic()
+    {
+        // Two simple traffic cars follow opposite lanes of the demo road.
+        CreateTrafficCar("Traffic Car Northbound", new Vector3(3.1f, 0.55f, -6f),
+            new[] { new Vector3(3.1f, 0.5f, -10f), new Vector3(3.1f, 0.5f, 18f), new Vector3(3.1f, 0.5f, 48f) },
+            new Color(0.08f, 0.35f, 0.85f), 7f);
+        CreateTrafficCar("Traffic Car Southbound", new Vector3(-3.1f, 0.55f, 42f),
+            new[] { new Vector3(-3.1f, 0.5f, 48f), new Vector3(-3.1f, 0.5f, 18f), new Vector3(-3.1f, 0.5f, -10f) },
+            new Color(0.9f, 0.55f, 0.05f), 6f);
+    }
+
+    private static void CreateTrafficCar(string carName, Vector3 start,
+        Vector3[] route, Color color, float speed)
+    {
+        GameObject car = CreateCube(carName, start, new Vector3(1.5f, 0.85f, 2.8f), color);
+        Rigidbody body = car.AddComponent<Rigidbody>();
+        body.mass = 900f;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        body.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
+        Transform[] waypoints = new Transform[route.Length];
+        for (int i = 0; i < route.Length; i++)
+        {
+            GameObject waypoint = new GameObject(carName + " Waypoint " + (i + 1));
+            waypoint.transform.position = route[i];
+            waypoints[i] = waypoint.transform;
+        }
+
+        TrafficWaypointAI ai = car.AddComponent<TrafficWaypointAI>();
+        SerializedObject data = new SerializedObject(ai);
+        SerializedProperty waypointArray = data.FindProperty("waypoints");
+        waypointArray.arraySize = waypoints.Length;
+        for (int i = 0; i < waypoints.Length; i++)
+            waypointArray.GetArrayElementAtIndex(i).objectReferenceValue = waypoints[i];
+        data.FindProperty("cruiseSpeed").floatValue = speed;
+        data.FindProperty("reachDistance").floatValue = 4f;
+        data.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void CreateHud(MobileDriveInput input)
