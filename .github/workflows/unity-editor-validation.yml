@@ -1,0 +1,65 @@
+name: Unity Editor validation (no APK build)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  unity-editor-validation:
+    name: Unity 2022.3.62f1 EditMode validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Verify Unity license secrets are configured
+        id: license
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=()
+          [ -n "$UNITY_LICENSE" ] || missing+=("UNITY_LICENSE")
+          [ -n "$UNITY_EMAIL" ] || missing+=("UNITY_EMAIL")
+          [ -n "$UNITY_PASSWORD" ] || missing+=("UNITY_PASSWORD")
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::Unity cloud validation cannot start. Missing GitHub Actions secrets: ${missing[*]}"
+            echo "Create these under Repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          echo "Unity license secrets are present."
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Unity-Library-2022.3.62f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Unity-Library-2022.3.62f1-
+
+      - name: Import project, compile scripts and run EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f1
+          testMode: EditMode
+          coverageEnabled: false
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity Editor EditMode validation
+
+      - name: Upload Unity test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-editmode-validation-results
+          path: artifacts
+          if-no-files-found: ignore
