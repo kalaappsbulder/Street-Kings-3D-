@@ -16,9 +16,16 @@ namespace StreetKings3D
 
         private void OnTriggerEnter(Collider other)
         {
-            if (raceProgress == null || !other.CompareTag("Player")) return;
+            if (raceProgress == null || other == null) return;
+
+            // Vehicle colliders are often children; accept a Player tag on either
+            // the collider itself or the Rigidbody root.
+            Transform vehicleRoot = other.attachedRigidbody != null
+                ? other.attachedRigidbody.transform
+                : other.transform.root;
+
+            if (!other.CompareTag("Player") && !vehicleRoot.CompareTag("Player")) return;
             raceProgress.RegisterCheckpoint(checkpointIndex);
         }
     }
-
 }
