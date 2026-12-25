@@ -261,6 +261,8 @@ public static class StreetKingsDemoSceneBuilder
     {
         if (!AssetDatabase.IsValidFolder("Assets/Prefabs"))
             AssetDatabase.CreateFolder("Assets", "Prefabs");
+        if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+            AssetDatabase.CreateFolder("Assets", "Materials");
 
         string[] ids = { "starter", "street", "sport" };
         int[] prices = { 0, 500, 1200 };
@@ -276,16 +278,19 @@ public static class StreetKingsDemoSceneBuilder
         {
             GameObject source = starterCar;
             GameObject temporary = null;
+            Material bodyMaterial = MakeMaterial(paints[i]);
+            AssetDatabase.CreateAsset(bodyMaterial, "Assets/Materials/" + ids[i] + "_body.mat");
+
             if (i > 0)
             {
                 temporary = Object.Instantiate(starterCar);
                 temporary.name = ids[i] + " Car";
                 temporary.tag = "Untagged";
-                Renderer body = temporary.transform.Find("Car Body").GetComponent<Renderer>();
-                body.sharedMaterial = MakeMaterial(paints[i]);
                 source = temporary;
             }
 
+            Renderer body = source.transform.Find("Car Body").GetComponent<Renderer>();
+            body.sharedMaterial = bodyMaterial;
             prefabs[i] = PrefabUtility.SaveAsPrefabAsset(source,
                 "Assets/Prefabs/" + ids[i] + "_car.prefab");
             if (temporary != null) Object.DestroyImmediate(temporary);
