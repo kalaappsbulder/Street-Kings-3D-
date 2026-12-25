@@ -11,7 +11,7 @@ namespace StreetKings3D
         [Min(0)] public int unlockPrice;
     }
 
-    /// <summary>Offline car ownership, purchase and selection. Configure car prefabs in the Inspector.</summary>
+    /// <summary>Offline car ownership, purchase and selection. Configure unique IDs and prefabs in the Inspector.</summary>
     public sealed class CarGarageManager : MonoBehaviour
     {
         [SerializeField] private PlayerProgress playerProgress;
@@ -21,8 +21,18 @@ namespace StreetKings3D
         private const string SelectedCarKey = "street_kings_3d_selected_car_v1";
         private GameObject activeCar;
 
-        public string SelectedCarId => PlayerPrefs.GetString(SelectedCarKey, "starter");
+        public string SelectedCarId => PlayerPrefs.GetString(SelectedCarKey, cars != null && cars.Length > 0 && cars[0] != null ? cars[0].carId : "starter");
         public int CarCount => cars == null ? 0 : cars.Length;
+        public int SelectedCarIndex
+        {
+            get
+            {
+                for (int i = 0; i < CarCount; i++)
+                    if (ValidIndex(i) && string.Equals(cars[i].carId, SelectedCarId, StringComparison.Ordinal))
+                        return i;
+                return CarCount > 0 && ValidIndex(0) ? 0 : -1;
+            }
+        }
 
         private void Awake()
         {
@@ -48,10 +58,13 @@ namespace StreetKings3D
         {
             if (!ValidIndex(index) || !IsOwned(index) || cars[index].carPrefab == null) return false;
 
-            if (activeCar != null) Destroy(activeCar);
             Vector3 position = spawnPoint != null ? spawnPoint.position : transform.position;
             Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : transform.rotation;
-            activeCar = Instantiate(cars[index].carPrefab, position, rotation);
+            GameObject replacement = Instantiate(cars[index].carPrefab, position, rotation);
+            if (replacement == null) return false;
+
+            if (activeCar != null) Destroy(activeCar);
+            activeCar = replacement;
             PlayerPrefs.SetString(SelectedCarKey, cars[index].carId);
             PlayerPrefs.Save();
             return true;
@@ -60,7 +73,20 @@ namespace StreetKings3D
         public string GetCarId(int index) => ValidIndex(index) ? cars[index].carId : string.Empty;
         public int GetCarPrice(int index) => ValidIndex(index) ? Mathf.Max(0, cars[index].unlockPrice) : -1;
 
-        private bool ValidIndex(int index) => cars != null && index >= 0 && index < cars.Length;
+        private bool ValidIndex(int index)
+        {
+            if (cars == null || index < 0 || index >= cars.Length || cars[index] == null ||
+                string.IsNullOrWhiteSpace(cars[index].carId)) return false;
+
+            for (int i = 0; i < cars.Length; i++)
+            {
+                if (i == index || cars[i] == null) continue;
+                if (string.Equals(cars[i].carId, cars[index].carId, StringComparison.Ordinal))
+                    return false;
+            }
+            return true;
+        }
+
         private static string OwnedKey(string id) => "street_kings_3d_car_owned_" + id;
     }
 }
