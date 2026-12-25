@@ -48,7 +48,10 @@ Complete these Unity Editor steps after opening the project:
 3. Open **Assets > Google Mobile Ads > Settings** once so the plugin creates its settings asset, then run **Street Kings > Configure AdMob SDK App ID** to copy the owner-provided Android App ID into the SDK settings.
 4. Run **Street Kings > Validate Demo Scene** and confirm the AdMob setup check passes.
 5. Run **Street Kings > Configure Android Release Settings** and **Validate Android Release Settings**. Google Mobile Ads 11.8.0 requires Android minimum API 24 and target API 35 or higher; the release helper now selects both values.
-6. Banner, Interstitial and Rewarded load/show handling, consent/privacy and test-ad verification are separate subsequent steps. Production ads must not be used for development testing.
+6. The generated scene's AdMob gate defaults to Google's official Android test ad unit IDs. It automatically loads a bottom banner and preloads interstitial/rewarded formats after SDK initialization.
+7. The interstitial is offered only after every third completed race (a natural break). The HUD shows a rewarded-ad button on mobile; the default reward is $100 cash and is granted only from Google's earned-reward callback.
+8. Keep **Use Google Test Ads** enabled during development. Do not click or test with live production ads. The owner IDs remain configured in AdMobSetup; the production switch is an Inspector setting on AdMobIntegrationGate and must only be changed after consent/privacy and device testing.
+9. Consent/privacy, Unity compilation, test-ad callback verification and physical Android testing remain release blockers. Ads are not confirmed live.
 
 Never commit private publisher credentials.
 
