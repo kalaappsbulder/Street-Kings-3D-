@@ -27,8 +27,8 @@ namespace StreetKings3D
         {
             EnsureStyles();
             float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f);
-            float width = 250f * scale;
-            float height = 112f * scale;
+            float width = 270f * scale;
+            float height = 142f * scale;
             Color previousGuiColor = GUI.color;
             GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
             GUI.Box(new Rect(14f * scale, 14f * scale, width, height), GUIContent.none, panelStyle);
@@ -41,6 +41,9 @@ namespace StreetKings3D
                 raceProgress.IsCompleted ? "RACE COMPLETE" :
                 "Checkpoint " + Mathf.Min(raceProgress.NextCheckpoint + 1, raceProgress.TotalCheckpoints) +
                 "/" + raceProgress.TotalCheckpoints;
+            int elapsed = raceProgress != null ? raceProgress.ElapsedMilliseconds : 0;
+            string timeText = string.Format("{0:00}:{1:00}.{2:00}",
+                elapsed / 60000, (elapsed / 1000) % 60, (elapsed / 10) % 100);
 
             GUI.Label(new Rect(28f * scale, 22f * scale, width - 24f * scale, 25f * scale),
                 "SPEED  " + Mathf.RoundToInt(speed) + " km/h", labelStyle);
@@ -48,6 +51,8 @@ namespace StreetKings3D
                 "CASH  $" + cash, labelStyle);
             GUI.Label(new Rect(28f * scale, 78f * scale, width - 24f * scale, 25f * scale),
                 raceText, labelStyle);
+            GUI.Label(new Rect(28f * scale, 106f * scale, width - 24f * scale, 25f * scale),
+                "TIME  " + timeText, labelStyle);
         }
 
         private void EnsureStyles()
