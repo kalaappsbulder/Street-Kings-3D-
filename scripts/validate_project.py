@@ -96,6 +96,8 @@ if "Restore the previously selected owned car" not in garage or "SelectCar(saved
 controller = (ROOT / "Assets/Scripts/Vehicle/ArcadeCarController.cs").read_text(encoding="utf-8")
 if "reverseRequested" not in controller or "driveInput = reverseRequested ? -brake : throttle" not in controller:
     raise SystemExit("Vehicle controller is missing low-speed reverse support")
+if "Input.GetAxis(\"Vertical\")" not in controller or "Mathf.Clamp01(-verticalInput)" not in controller:
+    raise SystemExit("Keyboard reverse input is not mapped to the S/down control")
 
 garage_ui = (ROOT / "Assets/Scripts/UI/GarageMenuController.cs").read_text(encoding="utf-8")
 for token in ("TryBuy(", "SelectCar(", "GARAGE", "AVAILABLE CASH"):
