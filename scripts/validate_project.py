@@ -84,6 +84,9 @@ if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new Ga
 
 if "CreateTraffic();" not in builder or "TrafficWaypointAI" not in builder or "CreateTrafficCar(" not in builder:
     raise SystemExit("Demo scene does not create and configure traffic waypoint cars")
+traffic = (ROOT / "Assets/Scripts/World/TrafficWaypointAI.cs").read_text(encoding="utf-8")
+if "TryFindWaypoint(" not in traffic or "waypoints[candidate] == null" not in traffic:
+    raise SystemExit("Traffic AI does not safely skip missing waypoint references")
 
 if "CreateGarage(car);" not in builder or "PrefabUtility.SaveAsPrefabAsset" not in builder or "GarageMenuController" not in builder:
     raise SystemExit("Demo scene does not create car prefabs and wire the garage UI")
