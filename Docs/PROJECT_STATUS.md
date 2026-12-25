@@ -8,7 +8,7 @@ Last updated: 2026-12-25
 - Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs and missing-wheel diagnostics.
 - Touch hold input state for steering, throttle and brake.
 - Smooth third-person follow camera and wheel mesh pose synchronization.
-- Ordered trigger checkpoints and race completion event.
+- Ordered trigger checkpoints, elapsed race timing, one-time race completion event, and offline cash/best-time reward integration.
 - Runtime placeholder city block generator.
 - Local offline cash/race-count/best-time save with invalid-value repair and overflow guards.
 - Basic selectable car body paint colors.
@@ -18,6 +18,7 @@ Last updated: 2026-12-25
 ## Not yet implemented or verified
 
 - The generated scene has not yet been opened, compiled or play-tested in the Unity Editor.
+- Race rewards and timing are wired in code but still need an in-Editor play test.
 - Production car models, textures, sound, polished city art, traffic, pedestrians, AI opponents and mission content.
 - Complete garage UI, vehicle unlocks, upgrades and balanced economy.
 - Online multiplayer service, matchmaking, authoritative server and anti-cheat.
