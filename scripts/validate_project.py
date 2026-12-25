@@ -67,6 +67,15 @@ if 'SetObject(progressData, "playerProgress", savedProgress)' not in builder:
 ads = (ROOT / "Assets/Scripts/Ads/AdMobIntegrationGate.cs").read_text(encoding="utf-8")
 if "RequestBanner" not in ads or "RequestInterstitial" not in ads or "RequestRewarded" not in ads:
     raise SystemExit("AdMob integration gate is missing an ad format entry point")
+for token in ("BannerView(", "InterstitialAd.Load(", "RewardedAd.Load(", "ShowRewardedAd(", "GrantCash(", "TestBannerId", "TestInterstitialId", "TestRewardedId", "OnAdFullScreenContentClosed", "DestroyBanner(", "DestroyInterstitial(", "DestroyRewarded("):
+    if token not in ads:
+        raise SystemExit("AdMob format implementation is missing required lifecycle/reward behavior: " + token)
+if "useGoogleTestAds = true" not in ads or "RaceCompleted += HandleRaceCompleted" not in ads:
+    raise SystemExit("AdMob must default to Google test units and subscribe to race completion")
+if "RaceCompleted?.Invoke()" not in race or "public event Action RaceCompleted" not in race:
+    raise SystemExit("Race completion event is not exposed for natural-break interstitial placement")
+if "ShowRewardedAd()" not in hud or "WATCH AD" not in hud:
+    raise SystemExit("Race HUD is missing its rewarded-ad interaction")
 if "using GoogleMobileAds.Api;" not in ads or "MobileAds.Initialize(" not in ads or "IsSdkInitialized" not in ads:
     raise SystemExit("AdMob integration gate is missing official SDK initialization")
 if "EnsureAdMobSetupAsset()" not in builder or 'AddComponent<AdMobIntegrationGate>()' not in builder:
