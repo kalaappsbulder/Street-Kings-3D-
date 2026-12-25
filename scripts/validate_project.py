@@ -81,6 +81,9 @@ pause = (ROOT / "Assets/Scripts/UI/PauseMenuController.cs").read_text(encoding="
 if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new GameObject("Main Menu")' not in builder:
     raise SystemExit("Pause menu is missing pause or race restart support")
 
+if "CreateTraffic();" not in builder or "TrafficWaypointAI" not in builder or "CreateTrafficCar(" not in builder:
+    raise SystemExit("Demo scene does not create and configure traffic waypoint cars")
+
 if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
     raise SystemExit("Race completion is not connected to mission progression")
 if 'missionArray.arraySize = 1' not in builder or 'missionTracker", missions' not in builder:
