@@ -10,6 +10,7 @@ REQUIRED = [
     "Assets/Scripts/Vehicle/ArcadeCarController.cs",
     "Assets/Scripts/UI/RaceHud.cs",
     "Assets/Scripts/UI/PauseMenuController.cs",
+    "Assets/Scripts/UI/MainMenuController.cs",
     "Assets/Scripts/Vehicle/MobileDriveInput.cs",
     "Assets/Scripts/Vehicle/CameraFollow.cs",
     "Assets/Scripts/Vehicle/WheelVisuals.cs",
@@ -72,8 +73,12 @@ hud = (ROOT / "Assets/Scripts/UI/RaceHud.cs").read_text(encoding="utf-8")
 if "velocity.magnitude" not in hud or "TotalCheckpoints" not in hud or "ElapsedMilliseconds" not in hud:
     raise SystemExit("Race HUD is missing speed or checkpoint display")
 
+menu = (ROOT / "Assets/Scripts/UI/MainMenuController.cs").read_text(encoding="utf-8")
+if "StartGame()" not in menu or "AudioListener.volume" not in menu:
+    raise SystemExit("Main menu is missing start or audio settings")
+
 pause = (ROOT / "Assets/Scripts/UI/PauseMenuController.cs").read_text(encoding="utf-8")
-if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause:
+if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new GameObject("Main Menu")' not in builder:
     raise SystemExit("Pause menu is missing pause or race restart support")
 
 if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
