@@ -66,11 +66,18 @@ missions = (ROOT / "Assets/Scripts/Progression/MissionProgressTracker.cs").read_
 if "AddProgress(" not in missions or "GrantCash(" not in missions:
     raise SystemExit("Mission progression or reward integration is missing")
 
+if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
+    raise SystemExit("Race completion is not connected to mission progression")
+if 'missionArray.arraySize = 1' not in builder or 'missionTracker", missions' not in builder:
+    raise SystemExit("Demo scene does not configure the first-race mission")
+
 # Catch common accidental truncation in checked-in C# source. This is not a C# compiler.
 for path in REQUIRED:
     if path.endswith(".cs"):
         source = (ROOT / path).read_text(encoding="utf-8")
         if source.count("{") != source.count("}"):
             raise SystemExit("Unbalanced braces in C# source: " + path)
+        if "\\\\nusing " in source:
+            raise SystemExit("Escaped newline found in C# using directives: " + path)
 
 print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, race rewards and demo scene builder.")
