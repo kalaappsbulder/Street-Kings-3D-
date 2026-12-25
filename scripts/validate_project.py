@@ -28,6 +28,7 @@ REQUIRED = [
     "Assets/Editor/StreetKingsDemoSceneBuilder.cs",
     "Assets/Editor/StreetKingsAndroidReleaseSetup.cs",
     "Assets/Editor/StreetKingsDemoSceneValidator.cs",
+    ".github/workflows/unity-editor-validation.yml",
 ]
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
@@ -172,6 +173,15 @@ if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
 if 'missionArray.arraySize = 1' not in builder or 'missionTracker", missions' not in builder:
     raise SystemExit("Demo scene does not configure the first-race mission")
 
+cloud_workflow = (ROOT / ".github/workflows/unity-editor-validation.yml").read_text(encoding="utf-8")
+for token in ("workflow_dispatch:", "game-ci/unity-test-runner@v4", "unityVersion: 2022.3.62f1",
+              "UNITY_LICENSE", "UNITY_EMAIL", "UNITY_PASSWORD", "testMode: EditMode",
+              "Unity compile not run (license secrets missing)"):
+    if token not in cloud_workflow:
+        raise SystemExit("Cloud Unity validation workflow is missing required configuration: " + token)
+if "game-ci/unity-builder@" in cloud_workflow or "targetPlatform: Android" in cloud_workflow:
+    raise SystemExit("Cloud validation workflow must not build an APK/AAB")
+
 # Catch common accidental truncation in checked-in C# source. This is not a C# compiler.
 for path in REQUIRED:
     if path.endswith(".cs"):
@@ -181,4 +191,4 @@ for path in REQUIRED:
         if "\\\\nusing " in source:
             raise SystemExit("Escaped newline found in C# using directives: " + path)
 
-print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, AdMob SDK dependency/initialization, race rewards, demo scene builder, scene validator and Android release preflight.")
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, AdMob SDK dependency/initialization, race rewards, demo scene builder, scene validator, Android release preflight and no-APK cloud validation workflow.")
