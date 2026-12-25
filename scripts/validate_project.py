@@ -73,6 +73,12 @@ for token in ("BannerView(", "InterstitialAd.Load(", "RewardedAd.Load(", "ShowRe
         raise SystemExit("AdMob format implementation is missing required lifecycle/reward behavior: " + token)
 if "useGoogleTestAds = true" not in ads or "RaceCompleted += HandleRaceCompleted" not in ads:
     raise SystemExit("AdMob must default to Google test units and subscribe to race completion")
+if "using GoogleMobileAds.Ump.Api;" not in ads or "ConsentInformation.Update(" not in ads or "ConsentForm.LoadAndShowConsentFormIfRequired(" not in ads:
+    raise SystemExit("AdMob startup is missing the Google UMP consent update and required form flow")
+if "ConsentInformation.CanRequestAds()" not in ads or "ShowPrivacyOptionsForm(" not in ads:
+    raise SystemExit("AdMob requests are not gated by consent or missing the privacy options form")
+if "BeginConsentFlow();" not in ads or "InitializeGoogleMobileAds();" not in ads:
+    raise SystemExit("Google Mobile Ads SDK must initialize only after the consent decision")
 if "RaceCompleted?.Invoke()" not in race or "public event Action RaceCompleted" not in race:
     raise SystemExit("Race completion event is not exposed for natural-break interstitial placement")
 if "using GoogleMobileAds.Api;" not in ads or "MobileAds.Initialize(" not in ads or "IsSdkInitialized" not in ads:
@@ -102,6 +108,8 @@ if "ShowRewardedAd()" not in hud or "WATCH AD" not in hud or "RewardedCashAmount
     raise SystemExit("Race HUD is missing its configured rewarded-ad interaction")
 if "topInset = Application.isMobilePlatform ? 64f * densityScale : 14f * scale" not in hud:
     raise SystemExit("Race HUD does not leave safe space below the top-anchored mobile banner")
+if "IsPrivacyOptionsRequired" not in hud or "ShowPrivacyOptions()" not in hud or "AD PRIVACY OPTIONS" not in hud:
+    raise SystemExit("Race HUD is missing the required AdMob privacy options entry point")
 
 menu = (ROOT / "Assets/Scripts/UI/MainMenuController.cs").read_text(encoding="utf-8")
 if "StartGame()" not in menu or "AudioListener.volume" not in menu:
