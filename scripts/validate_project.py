@@ -90,6 +90,12 @@ if "CreateGarage(car);" not in builder or "PrefabUtility.SaveAsPrefabAsset" not 
 
 if "replacement.tag = \"Player\"" not in garage or "cameraFollow.SetTarget(replacement.transform)" not in garage:
     raise SystemExit("Garage car selection does not update the active player and camera")
+if "Restore the previously selected owned car" not in garage or "SelectCar(savedIndex)" not in garage:
+    raise SystemExit("Garage does not restore the previously selected car on startup")
+
+controller = (ROOT / "Assets/Scripts/Vehicle/ArcadeCarController.cs").read_text(encoding="utf-8")
+if "reverseRequested" not in controller or "driveInput = reverseRequested ? -brake : throttle" not in controller:
+    raise SystemExit("Vehicle controller is missing low-speed reverse support")
 
 garage_ui = (ROOT / "Assets/Scripts/UI/GarageMenuController.cs").read_text(encoding="utf-8")
 for token in ("TryBuy(", "SelectCar(", "GARAGE", "AVAILABLE CASH"):
