@@ -75,6 +75,7 @@ public static class StreetKingsDemoSceneValidator
         CheckComponent<MainMenuController>(objects, "Main menu", issues);
         CheckComponent<PauseMenuController>(objects, "Pause menu", issues);
         CheckComponent<TrafficWaypointAI>(objects, "Waypoint traffic AI", issues);
+        CheckComponent<AdMobIntegrationGate>(objects, "AdMob SDK integration gate", issues);
         CheckComponent<UnityEngine.EventSystems.EventSystem>(objects, "UI EventSystem", issues);
 
         int checkpointCount = CountComponents<RaceCheckpoint>(objects);
@@ -86,6 +87,7 @@ public static class StreetKingsDemoSceneValidator
         ValidateCameraTarget(objects, player, issues);
         ValidateTrafficRoutes(objects, issues);
         ValidateTouchControls(objects, issues);
+        ValidateAdMobWiring(objects, issues);
 
         int trafficCount = CountComponents<TrafficWaypointAI>(objects);
         if (trafficCount < 2)
@@ -292,6 +294,27 @@ public static class StreetKingsDemoSceneValidator
             if (assigned < 2)
                 issues.Add("Traffic car '" + item.name + "' has fewer than two assigned waypoints.");
         }
+    }
+
+    private static void ValidateAdMobWiring(List<GameObject> objects, List<string> issues)
+    {
+        AdMobIntegrationGate gate = null;
+        foreach (GameObject item in objects)
+        {
+            gate = item.GetComponent<AdMobIntegrationGate>();
+            if (gate != null) break;
+        }
+        if (gate == null) return;
+
+        SerializedProperty setup = new SerializedObject(gate).FindProperty("setup");
+        if (setup == null || setup.objectReferenceValue == null)
+        {
+            issues.Add("AdMobIntegrationGate is missing its AdMobSetup asset.");
+            return;
+        }
+        AdMobSetup config = setup.objectReferenceValue as AdMobSetup;
+        if (config == null || !config.HasAndroidIds)
+            issues.Add("AdMobSetup must contain the Android App ID and all three ad unit IDs.");
     }
 
     private static void ValidateTouchControls(List<GameObject> objects, List<string> issues)
