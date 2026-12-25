@@ -98,6 +98,8 @@ if "reverseRequested" not in controller or "driveInput = reverseRequested ? -bra
     raise SystemExit("Vehicle controller is missing low-speed reverse support")
 if "Input.GetAxis(\"Vertical\")" not in controller or "Mathf.Clamp01(-verticalInput)" not in controller:
     raise SystemExit("Keyboard reverse input is not mapped to the S/down control")
+if "Mathf.Max(mobileInput.Brake, Mathf.Clamp01(-verticalInput))" not in controller:
+    raise SystemExit("Keyboard reverse is lost when the mobile input component is present")
 
 garage_ui = (ROOT / "Assets/Scripts/UI/GarageMenuController.cs").read_text(encoding="utf-8")
 for token in ("TryBuy(", "SelectCar(", "GARAGE", "AVAILABLE CASH"):
