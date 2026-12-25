@@ -20,7 +20,7 @@ The scene generator creates a primitive car, WheelColliders, follow camera, chec
 
 ## Current gameplay systems
 - WheelCollider rear-wheel-drive prototype, mobile/keyboard input, and low-speed reverse using the brake control.
-- Race checkpoints, timer, offline cash/best-time save and first-race mission reward.
+- Race checkpoints, finish-frozen timer, offline cash/best-time save and first-race mission reward.
 - Speed/cash/checkpoint/time HUD, title screen, pause/restart and master volume setting.
 - Offline garage with three generated car prefabs, purchase/select UI, saved selected-car restoration between sessions, persistent paint customization and first-race mission tracker.
 - Two primitive waypoint-following traffic cars are included in the generated demo scene; production traffic models and expanded routes remain outstanding.
