@@ -48,10 +48,11 @@ Complete these Unity Editor steps after opening the project:
 3. Open **Assets > Google Mobile Ads > Settings** once so the plugin creates its settings asset, then run **Street Kings > Configure AdMob SDK App ID** to copy the owner-provided Android App ID into the SDK settings.
 4. Run **Street Kings > Validate Demo Scene** and confirm the AdMob setup check passes.
 5. Run **Street Kings > Configure Android Release Settings** and **Validate Android Release Settings**. Google Mobile Ads 11.8.0 requires Android minimum API 24 and target API 35 or higher; the release helper now selects both values.
-6. The generated scene's AdMob gate defaults to Google's official Android test ad unit IDs. It automatically loads a top banner (to avoid the mobile driving controls) and preloads interstitial/rewarded formats after SDK initialization.
+6. The generated scene's AdMob gate defaults to Google's official Android test ad unit IDs. It automatically loads a top banner and preloads interstitial/rewarded formats after SDK initialization. The mobile race HUD is offset below the banner; steering/throttle/brake buttons remain at the bottom of the screen.
 7. The interstitial is offered only after every third completed race (a natural break). The HUD shows a rewarded-ad button on mobile; the default reward is $100 cash and is granted only from Google's earned-reward callback.
 8. Keep **Use Google Test Ads** enabled during development. Do not click or test with live production ads. The owner IDs remain configured in AdMobSetup; the production switch is an Inspector setting on AdMobIntegrationGate and must only be changed after consent/privacy and device testing.
 9. Consent/privacy, Unity compilation, test-ad callback verification and physical Android testing remain release blockers. Ads are not confirmed live.
+10. A manual GitHub Actions workflow named **Unity Editor validation (no APK build)** is available at Actions. It runs GameCI's Unity EditMode test runner (including project import and script compilation) only when the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` repository Actions secrets are configured. It does not build an APK/AAB. Never share Unity credentials in chat or commit them.
 
 Never commit private publisher credentials.
 
