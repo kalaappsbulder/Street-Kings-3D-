@@ -7,7 +7,7 @@ Last updated: 2026-12-25
 - Unity 2022.3.62f1 project/package scaffold.
 - Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs, low-speed reverse on the brake control and S/down key (including when the mobile input component is present), and missing-wheel diagnostics.
 - Touch hold input state for steering, throttle and brake; held controls are cleared when the app loses focus, pauses or disables the input component.
-- Runtime demo HUD showing speed, saved cash, checkpoint/race-complete status, elapsed race time and compact mission progress/completion feedback.
+- Runtime demo HUD showing speed, saved cash, checkpoint/race-complete status, elapsed race time and compact mission progress/completion feedback; on mobile it leaves a safe top inset below the top-anchored AdMob banner.
 - Title overlay with Start Race, saved master volume and Quit; pause overlay with Resume and Restart Race.
 - Smooth third-person follow camera and wheel mesh pose synchronization.
 - Ordered trigger checkpoints, elapsed race timing that freezes at the finish, one-time race completion event, and offline cash/best-time reward integration.
@@ -32,7 +32,7 @@ Last updated: 2026-12-25
 - Production car models, upgrades, deeper economy balancing and garage polish; current garage uses three generated greybox car prefabs.
 - Online multiplayer service, matchmaking, authoritative server and anti-cheat.
 - AdMob consent/privacy flow, test-device registration and in-Editor/physical Android ad callback verification remain outstanding. The scene must be regenerated in Unity to apply the new rewarded HUD wiring; the gate and race-completion subscription are found at runtime.
-- Unity automated tests, Android device testing and signed Android APK/AAB release artifacts.
+- Unity Editor cloud compilation/EditMode validation is prepared as a manual GameCI workflow but still requires the owner's Unity license secrets; Android device testing and signed Android APK/AAB release artifacts remain outstanding.
 
 ## How to create the demo scene
 
