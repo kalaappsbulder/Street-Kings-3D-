@@ -278,8 +278,11 @@ public static class StreetKingsDemoSceneBuilder
         {
             GameObject source = starterCar;
             GameObject temporary = null;
+            string materialPath = "Assets/Materials/" + ids[i] + "_body.mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(materialPath) != null)
+                AssetDatabase.DeleteAsset(materialPath);
             Material bodyMaterial = MakeMaterial(paints[i]);
-            AssetDatabase.CreateAsset(bodyMaterial, "Assets/Materials/" + ids[i] + "_body.mat");
+            AssetDatabase.CreateAsset(bodyMaterial, materialPath);
 
             if (i > 0)
             {
