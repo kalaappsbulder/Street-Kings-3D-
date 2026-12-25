@@ -3,12 +3,14 @@ using UnityEngine.Events;
 
 namespace StreetKings3D
 {
-    /// <summary>Tracks ordered checkpoints, race time and offline race rewards.</summary>
+    /// <summary>Tracks ordered checkpoints, race time, rewards and the first-race mission.</summary>
     public sealed class RaceProgress : MonoBehaviour
     {
         [Min(1)] [SerializeField] private int totalCheckpoints = 5;
         [Min(0)] [SerializeField] private int completionReward = 250;
         [SerializeField] private PlayerProgress playerProgress;
+        [SerializeField] private MissionProgressTracker missionTracker;
+        [SerializeField] private int firstRaceMissionIndex;
         [SerializeField] private UnityEvent onRaceCompleted;
 
         private int nextCheckpoint;
@@ -24,6 +26,8 @@ namespace StreetKings3D
         {
             if (playerProgress == null)
                 playerProgress = FindObjectOfType<PlayerProgress>();
+            if (missionTracker == null)
+                missionTracker = FindObjectOfType<MissionProgressTracker>();
         }
 
         public void RegisterCheckpoint(int index)
@@ -39,6 +43,8 @@ namespace StreetKings3D
                 completed = true;
                 if (playerProgress != null)
                     playerProgress.CompleteRace(completionReward, ElapsedMilliseconds);
+                if (missionTracker != null)
+                    missionTracker.AddProgress(firstRaceMissionIndex);
                 onRaceCompleted?.Invoke();
                 Debug.Log("Race complete! Reward: " + completionReward +
                           " | Time: " + (ElapsedMilliseconds / 1000f).ToString("F2") + "s", this);
