@@ -74,8 +74,6 @@ if "useGoogleTestAds = true" not in ads or "RaceCompleted += HandleRaceCompleted
     raise SystemExit("AdMob must default to Google test units and subscribe to race completion")
 if "RaceCompleted?.Invoke()" not in race or "public event Action RaceCompleted" not in race:
     raise SystemExit("Race completion event is not exposed for natural-break interstitial placement")
-if "ShowRewardedAd()" not in hud or "WATCH AD" not in hud:
-    raise SystemExit("Race HUD is missing its rewarded-ad interaction")
 if "using GoogleMobileAds.Api;" not in ads or "MobileAds.Initialize(" not in ads or "IsSdkInitialized" not in ads:
     raise SystemExit("AdMob integration gate is missing official SDK initialization")
 if "EnsureAdMobSetupAsset()" not in builder or 'AddComponent<AdMobIntegrationGate>()' not in builder:
@@ -99,6 +97,8 @@ if "velocity.magnitude" not in hud or "TotalCheckpoints" not in hud or "ElapsedM
     raise SystemExit("Race HUD is missing speed or checkpoint display")
 if "missionTracker.GetProgress(i)" not in hud or "MISSIONS  DONE" not in hud:
     raise SystemExit("Race HUD is missing mission progress/completion feedback")
+if "ShowRewardedAd()" not in hud or "WATCH AD" not in hud or "RewardedCashAmount" not in hud:
+    raise SystemExit("Race HUD is missing its configured rewarded-ad interaction")
 
 menu = (ROOT / "Assets/Scripts/UI/MainMenuController.cs").read_text(encoding="utf-8")
 if "StartGame()" not in menu or "AudioListener.volume" not in menu:
