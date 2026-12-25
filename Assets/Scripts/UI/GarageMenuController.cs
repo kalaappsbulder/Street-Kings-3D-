@@ -6,6 +6,7 @@ namespace StreetKings3D
     public sealed class GarageMenuController : MonoBehaviour
     {
         [SerializeField] private CarGarageManager garage;
+        private PlayerProgress playerProgress;
         private bool open;
         private GUIStyle titleStyle;
         private GUIStyle rowStyle;
@@ -15,6 +16,7 @@ namespace StreetKings3D
         private void Awake()
         {
             if (garage == null) garage = FindObjectOfType<CarGarageManager>();
+            playerProgress = FindObjectOfType<PlayerProgress>();
         }
 
         private void Update()
@@ -48,8 +50,7 @@ namespace StreetKings3D
                 open = false;
 
             int cash = 0;
-            PlayerProgress progress = FindObjectOfType<PlayerProgress>();
-            if (progress != null && progress.Data != null) cash = progress.Data.cash;
+            if (playerProgress != null && playerProgress.Data != null) cash = playerProgress.Data.cash;
             GUI.Label(new Rect(panel.x + 20f, panel.y + 55f, width - 40f, 28f),
                 "AVAILABLE CASH: $" + cash, rowStyle);
 
