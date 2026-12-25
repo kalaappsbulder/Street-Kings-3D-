@@ -97,6 +97,10 @@ if "replacement.tag = \"Player\"" not in garage or "cameraFollow.SetTarget(repla
     raise SystemExit("Garage car selection does not update the active player and camera")
 if "Restore the previously selected owned car" not in garage or "SelectCar(savedIndex)" not in garage:
     raise SystemExit("Garage does not restore the previously selected car on startup")
+if "HasDrivablePrefab(" not in garage or "ArcadeCarController" not in garage or "Rigidbody" not in garage:
+    raise SystemExit("Garage does not reject prefabs without required driving components")
+if "pauseMenu.SetPlayerBody(replacementBody)" not in garage or "public void SetPlayerBody(" not in pause:
+    raise SystemExit("Garage car swaps do not refresh the pause/restart player reference")
 
 controller = (ROOT / "Assets/Scripts/Vehicle/ArcadeCarController.cs").read_text(encoding="utf-8")
 if "reverseRequested" not in controller or "driveInput = reverseRequested ? -brake : throttle" not in controller:
