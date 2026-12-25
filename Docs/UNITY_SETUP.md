@@ -40,12 +40,13 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 
 ## AdMob handoff
 
-The repository currently contains only an AdMob configuration asset and request gate. It does not include the Google Mobile Ads Unity SDK and it does not show ads. Before activation:
-1. Add the official Google Mobile Ads Unity plugin at a compatible version.
-2. Configure the Android AdMob App ID and banner/interstitial/rewarded unit IDs supplied by the project owner.
-3. Implement and review the SDK adapter and consent/privacy flow.
-4. Test with Google's test ad units before production IDs.
-5. Verify placement, frequency, rewarded-callback handling and store/privacy disclosures.
+The repository now contains the owner-provided Android App ID and Banner, Interstitial and Rewarded ad unit IDs as defaults in `AdMobSetup.cs`. These IDs are configured in source, but ads are NOT live yet: the Google Mobile Ads Unity SDK is not included, no scene asset is wired to the gate, and the request gate is still a placeholder. Before activation:
+1. Import the official Google Mobile Ads Unity plugin at a Unity 2022.3-compatible version, following Google's current Unity setup guide.
+2. Create an `AdMobSetup` asset via **Assets > Create > Street Kings > AdMob Setup**; confirm all four prefilled IDs, then assign it to the `AdMobIntegrationGate` component in the demo scene.
+3. Add the Android App ID to the SDK's required Android manifest/application configuration as specified by the installed plugin version.
+4. Replace the placeholder request gate with SDK initialization, banner/interstitial/rewarded load/show callbacks, failure handling and rewarded-earned callback logic.
+5. Implement and review the consent/privacy flow, then test with Google's test ad units before production IDs.
+6. Verify placement, frequency, rewarded-callback handling and store/privacy disclosures.
 
 Never commit private publisher credentials.
 
