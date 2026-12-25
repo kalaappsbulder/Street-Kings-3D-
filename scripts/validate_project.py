@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Fast repository sanity checks; Unity compilation still requires the Unity Editor."""
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED = [
+    "ProjectSettings/ProjectVersion.txt",
+    "Packages/manifest.json",
+    "Assets/Scripts/Vehicle/ArcadeCarController.cs",
+    "Assets/Scripts/Vehicle/MobileDriveInput.cs",
+    "Assets/Scripts/Vehicle/CameraFollow.cs",
+    "Assets/Scripts/Vehicle/WheelVisuals.cs",
+    "Assets/Scripts/Vehicle/CarPaintCustomization.cs",
+    "Assets/Scripts/Racing/RaceCheckpoint.cs",
+    "Assets/Scripts/Racing/RaceProgress.cs",
+    "Assets/Scripts/World/ProceduralCityBlock.cs",
+    "Assets/Scripts/Progression/PlayerProgress.cs",
+]
+missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
+if missing:
+    raise SystemExit("Missing required project files: " + ", ".join(missing))
+
+version = (ROOT / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
+if "m_EditorVersion: 2022.3.62f1" not in version:
+    raise SystemExit("Unexpected Unity editor version")
+
+manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
+if "dependencies" not in manifest or not isinstance(manifest["dependencies"], dict):
+    raise SystemExit("Unity package manifest has no dependencies object")
+
+for path in REQUIRED:
+    if path.endswith(".cs"):
+        source = (ROOT / path).read_text(encoding="utf-8")
+        if not source.strip() or "using UnityEngine;" not in source:
+            raise SystemExit("Invalid or empty Unity C# source: " + path)
+
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version and package JSON.")
