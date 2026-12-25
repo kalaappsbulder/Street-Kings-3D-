@@ -1,35 +1,61 @@
-# Unity scene assembly checklist
+# Unity setup and release checklist
 
-The repository is a code scaffold, not yet a finished playable game. Use Unity **2022.3.62f1**.
+Use Unity **2022.3.62f1**. This is an Android-first greybox prototype; iOS is a later target.
 
-## First playable driving scene
+## Generate and test the demo scene
 
-1. Open the repository folder in Unity Hub and allow package import to finish.
-2. Create a scene named `Assets/Scenes/CityDrive.unity`.
-3. Add a Plane (or authored road mesh) as the ground. Add a directional light.
-4. Create a car root with a Rigidbody (mass around 1200), a body collider, and four WheelCollider children. Tune suspension and friction in the Inspector for the chosen vehicle model.
-5. Add `ArcadeCarController` to the car root and assign all four WheelCollider references. Add `WheelVisuals` and assign each collider/visible wheel pair. Tag the car root `Player`.
-6. Add a camera and `CameraFollow`; assign the car root as Target.
-7. Add `MobileDriveInput` to a persistent input object. Build a Canvas with left, right, throttle and brake buttons. For each button, add EventTrigger Pointer Down -> the matching Press method, and Pointer Up -> the matching Release method. Do not use click-only events for hold controls.
-8. Add `ProceduralCityBlock` to an empty object and use its component context menu **Generate Placeholder City**. This creates greybox roads/buildings, not finished art.
-9. For a race, create trigger colliders with `RaceCheckpoint`, assign one shared `RaceProgress`, and number checkpoints from 0 in route order. Ensure the player's car root has the Player tag.
-10. Save the scene and add it to Build Settings.
+1. Install Unity 2022.3.62f1 through Unity Hub.
+2. For Android work, include Android Build Support, Android SDK & NDK Tools and OpenJDK.
+3. Clone the repository and open its root folder in Unity Hub.
+4. Wait for Package Manager import and script compilation. Resolve every Console error before proceeding.
+5. In the Editor menu, select **Street Kings > Build Demo Scene**.
+6. Open `Assets/Scenes/StreetKingsDemo.unity`; the builder also adds it to Build Settings.
+7. Press Play. Use WASD/arrow keys in Editor. On touch devices, use the steering, throttle and brake hold buttons.
+8. Press **START RACE**, pass checkpoints in order, confirm cash and best-time save, then test Pause/Resume/Restart.
+9. Test the title master-volume setting. The current prototype has no production sound assets, so there may be no audible change.
+10. Check the Console and fix all errors/warnings that affect gameplay.
 
-## Android project settings
+The generated scene uses primitive placeholder art. It is a functional greybox target for integration testing, not a finished city or production car.
 
-- Switch Build Settings to Android.
-- Set a unique application identifier, version, minimum/target API levels supported by your installed Unity/Android SDK.
-- Use IL2CPP and ARM64 for a Play Store release; validate plugin compatibility before enabling stripping.
-- Configure landscape orientation and test touch input on real devices.
-- Keep signing keystore and passwords outside Git. Never commit them.
-- Add AdMob only after creating the app/ad units in the publisher account; store no private credentials in source control.
+## Configure optional gameplay components
 
-## Still required before release
+- **Garage:** configure unique car IDs, unlock prices, actual car prefab assets and a spawn point on `CarGarageManager`. A polished garage screen is still outstanding.
+- **Paint:** assign the body renderers on each vehicle's `CarPaintCustomization`.
+- **Missions:** configure unique mission IDs, titles, targets and rewards on `MissionProgressTracker`. The demo scene includes a first-race objective.
+- **Traffic:** create traffic prefabs with Rigidbody and `TrafficWaypointAI`; assign a closed route of waypoint transforms. Traffic is not spawned in the demo scene yet.
 
-- Original vehicle, city, UI, audio and environment assets; collision and physics tuning.
-- Main menu, pause/settings, garage/customization, mission/event flow, rewards/save data.
-- Online multiplayer backend, matchmaking, authoritative validation and reconnect handling.
-- AdMob SDK/configuration and consent/privacy flow.
-- Device profiling, thermal/memory testing, Unity compilation, Android build and real-device QA.
+## Android release preparation
 
-The procedural city is a placeholder generator only. It is not a GTA-scale open world and does not include traffic, pedestrians, missions or streaming.
+- Switch Build Settings to Android and set a unique application identifier.
+- Set version name/code, supported minimum/target API levels and landscape orientation.
+- Use IL2CPP and ARM64 for a Play Store release after checking plugin compatibility.
+- Keep signing keystore and passwords outside Git.
+- Run on physical Android devices and check touch input, frame rate, thermal behavior, memory and save persistence.
+- APK/AAB build is intentionally held until the project owner explicitly approves it.
+
+## AdMob handoff
+
+The repository currently contains only an AdMob configuration asset and request gate. It does not include the Google Mobile Ads Unity SDK and it does not show ads. Before activation:
+1. Add the official Google Mobile Ads Unity plugin at a compatible version.
+2. Configure the Android AdMob App ID and banner/interstitial/rewarded unit IDs supplied by the project owner.
+3. Implement and review the SDK adapter and consent/privacy flow.
+4. Test with Google's test ad units before production IDs.
+5. Verify placement, frequency, rewarded-callback handling and store/privacy disclosures.
+
+Never commit private publisher credentials.
+
+## iOS future phase
+
+iOS is not configured. It will require Apple build tooling, iOS Player Settings, signing/provisioning, compatible plugin setup and physical-device testing.
+
+## Release gate
+
+Do not mark the project complete until:
+- Unity opens with no compile errors.
+- The generated scene is played through repeatedly and race/progression/pause/save behavior passes.
+- Garage, traffic, missions, UI, audio and other advertised features are configured and tested.
+- AdMob consent, privacy and ad callbacks are validated if ads are enabled.
+- Android builds succeed and are tested on supported physical devices.
+- Store assets, policies, signing and release metadata are ready.
+
+Online multiplayer, matchmaking, authoritative server validation and anti-cheat require a separately designed backend and are not implemented by this prototype.
