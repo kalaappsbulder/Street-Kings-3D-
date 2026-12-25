@@ -106,7 +106,7 @@ for token in ("Street Kings/Validate Demo Scene", "OpenSceneMode.Additive", "Arc
         raise SystemExit("Demo scene validator is missing required check: " + token)
 
 android_setup = (ROOT / "Assets/Editor/StreetKingsAndroidReleaseSetup.cs").read_text(encoding="utf-8")
-for token in ("Configure Android Release Settings", "Validate Android Release Settings",
+for token in ("Configure Android Release Settings", "Configure AdMob SDK App ID", "Validate Android Release Settings",
               "AndroidApiLevel24", "AndroidApiLevelAuto", "AndroidArchitecture.ARM64",
               "ScriptingImplementation.IL2CPP", "LandscapeLeft", "BuildPipeline.IsBuildTargetSupported", "StreetKingsDemo.unity", "bundleVersionCode", "Regex.IsMatch"):
     if token not in android_setup:
