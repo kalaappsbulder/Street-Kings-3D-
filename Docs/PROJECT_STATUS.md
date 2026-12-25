@@ -21,11 +21,12 @@ Last updated: 2026-12-25
 - AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
 - Unity Editor menu tool at **Street Kings > Build Demo Scene** that generates a primitive-based demo scene, player car with WheelColliders, follow camera, checkpoint route, placeholder city, on-screen touch buttons and two waypoint-driven traffic cars; it also adds the generated scene to Build Settings.
 - Android release settings helper at **Street Kings > Configure Android Release Settings** and **Street Kings > Validate Android Release Settings**. It configures landscape, IL2CPP, ARM64 and baseline API settings, and preflights the application ID, versioning, Android Build Support and enabled demo scene without building an APK/AAB.
+- Unity Editor scene validator at **Street Kings > Validate Demo Scene**. It opens the generated scene additively and checks the Player-tagged car components, camera, race and mission systems, garage, HUD, menus, EventSystem, minimum checkpoint/traffic counts and Build Settings entry without entering Play Mode or building.
 - GitHub Actions repository structure and JSON validation workflow, including checks for reverse-input integration, safe traffic waypoint handling, unique mission IDs, and garage prefab/restart synchronization safeguards.
 
 ## Not yet implemented or verified
 
-- The generated scene has not yet been opened, compiled or play-tested in the Unity Editor. The scene builder also attaches the title and pause overlays. The demo scene builder now configures a first-race mission reward and keeps placeholder city blocks away from the test road.
+- The generated scene validator has been added but has not yet been run in Unity. The generated scene has not yet been opened, compiled or play-tested in the Unity Editor. The scene builder also attaches the title and pause overlays. The demo scene builder now configures a first-race mission reward and keeps placeholder city blocks away from the test road.
 - Race rewards and timing are wired in code but still need an in-Editor play test.
 - Production car models, textures, sound, polished city art, pedestrians, AI opponents and authored mission content.
 - Production car models, upgrades, deeper economy balancing and garage polish; current garage uses three generated greybox car prefabs.
@@ -38,11 +39,12 @@ Last updated: 2026-12-25
 1. Open the repository folder in Unity Hub using Unity 2022.3.62f1.
 2. Wait for package import and script compilation to finish.
 3. In Unity, select **Street Kings > Build Demo Scene**.
-4. Open Assets/Scenes/StreetKingsDemo.unity if it is not already open.
-5. Press Play. Use keyboard WASD/arrow controls in the Editor. On a touch device, use the four on-screen buttons.
-6. Check Console for errors and test the checkpoint route.
-7. Configure production car prefabs and a garage screen in CarGarageManager, assign paint renderers, and author additional mission/traffic routes before expanding gameplay.
-8. Do not enable ad requests until the Google Mobile Ads Unity plugin, consent flow, and owner-provided IDs are installed and reviewed.
+4. Run **Street Kings > Validate Demo Scene** and resolve any reported wiring issues.
+5. Open Assets/Scenes/StreetKingsDemo.unity if it is not already open.
+6. Press Play. Use keyboard WASD/arrow controls in the Editor. On a touch device, use the four on-screen buttons.
+7. Check Console for errors and test the checkpoint route.
+8. Configure production car prefabs and a garage screen in CarGarageManager, assign paint renderers, and author additional mission/traffic routes before expanding gameplay.
+9. Do not enable ad requests until the Google Mobile Ads Unity plugin, consent flow, and owner-provided IDs are installed and reviewed.
 
 The generated content is a greybox prototype, not finished production art. If Unity reports a compile or runtime issue, fix it before building Android.
 
