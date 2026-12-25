@@ -59,6 +59,12 @@ namespace StreetKings3D
             return true;
         }
 
+        public int MissionCount => missions == null ? 0 : missions.Length;
+
+        public int GetTarget(int index) => Valid(index) ? Mathf.Max(1, missions[index].target) : 0;
+
+        public int GetReward(int index) => Valid(index) ? Mathf.Max(0, missions[index].cashReward) : 0;
+
         public string GetTitle(int index) => Valid(index) ? missions[index].title : string.Empty;
 
         private bool Valid(int index)
