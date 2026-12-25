@@ -22,11 +22,11 @@ The scene generator creates a primitive car, WheelColliders, follow camera, chec
 - WheelCollider rear-wheel-drive prototype and mobile/keyboard input.
 - Race checkpoints, timer, offline cash/best-time save and first-race mission reward.
 - Speed/cash/checkpoint/time HUD, title screen, pause/restart and master volume setting.
-- Offline garage data layer, paint customization and mission tracker.
+- Offline garage with three generated car prefabs, purchase/select UI, persistent paint customization and first-race mission tracker.
 - Two primitive waypoint-following traffic cars are included in the generated demo scene; production traffic models and expanded routes remain outstanding.
 
 ## External setup and release blockers
-- Garage UI and configured production car prefabs are not complete.
+- Garage currently uses generated placeholder cars; production models, upgrades and economy balancing remain outstanding.
 - Traffic in the generated scene uses primitive placeholder cars and a short test route; production traffic models and collision tuning remain outstanding.
 - Production art, sound, pedestrians, AI opponents and authored mission content are not included.
 - Online multiplayer/matchmaking/server validation are not implemented.
