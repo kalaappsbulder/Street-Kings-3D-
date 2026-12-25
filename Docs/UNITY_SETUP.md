@@ -10,10 +10,11 @@ Use Unity **2022.3.62f1**. This is an Android-first greybox prototype; iOS is a 
 4. Wait for Package Manager import and script compilation. Resolve every Console error before proceeding.
 5. In the Editor menu, select **Street Kings > Build Demo Scene**.
 6. Open `Assets/Scenes/StreetKingsDemo.unity`; the builder also adds it to Build Settings.
-7. Press Play. Use WASD/arrow keys in Editor. On touch devices, use the steering, throttle and brake hold buttons.
-8. Press **START RACE**, pass checkpoints in order, confirm cash and best-time save, then test Pause/Resume/Restart.
-9. Test the title master-volume setting. The current prototype has no production sound assets, so there may be no audible change.
-10. Check the Console and fix all errors/warnings that affect gameplay.
+7. Run **Street Kings > Validate Demo Scene**. Resolve any missing Player car components, gameplay managers, checkpoints, traffic, UI EventSystem or Build Settings entries it reports.
+8. Press Play. Use WASD/arrow keys in Editor. On touch devices, use the steering, throttle and brake hold buttons.
+9. Press **START RACE**, pass checkpoints in order, confirm cash and best-time save, then test Pause/Resume/Restart.
+10. Test the title master-volume setting. The current prototype has no production sound assets, so there may be no audible change.
+11. Check the Console and fix all errors/warnings that affect gameplay.
 
 The generated scene uses primitive placeholder art. It is a functional greybox target for integration testing, not a finished city or production car.
 
@@ -31,11 +32,11 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 3. Confirm that `com.kalaapps.streetkings3d` is available and change it if it conflicts with an existing app or your publishing account.
 4. Install Android Build Support, Android SDK & NDK Tools and OpenJDK through Unity Hub.
 5. Switch Build Settings to Android and confirm the application identifier.
-- Review version name/code, supported minimum/target API levels and landscape orientation.
-- Use IL2CPP and ARM64 for a Play Store release after checking plugin compatibility.
-- Keep signing keystore and passwords outside Git.
-- Run on physical Android devices and check touch input, frame rate, thermal behavior, memory and save persistence.
-- APK/AAB build is intentionally held until the project owner explicitly approves it.
+6. Review version name/code, supported minimum/target API levels and landscape orientation.
+7. Use IL2CPP and ARM64 for a Play Store release after checking plugin compatibility.
+8. Keep signing keystore and passwords outside Git.
+9. Run on physical Android devices and check touch input, frame rate, thermal behavior, memory and save persistence.
+10. APK/AAB build is intentionally held until the project owner explicitly approves it.
 
 ## AdMob handoff
 
