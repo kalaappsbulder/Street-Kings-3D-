@@ -40,6 +40,11 @@ if "m_EditorVersion: 2022.3.62f1" not in version:
 manifest = json.loads((ROOT / "Packages/manifest.json").read_text(encoding="utf-8"))
 if "dependencies" not in manifest or not isinstance(manifest["dependencies"], dict):
     raise SystemExit("Unity package manifest has no dependencies object")
+if manifest["dependencies"].get("com.google.ads.mobile") != "11.8.0":
+    raise SystemExit("Official Google Mobile Ads Unity plugin 11.8.0 is not configured")
+registries = manifest.get("scopedRegistries", [])
+if not any(registry.get("url") == "https://package.openupm.com" and "com.google" in registry.get("scopes", []) for registry in registries):
+    raise SystemExit("OpenUPM Google package registry is not configured")
 
 for path in REQUIRED:
     if path.endswith(".cs"):
@@ -62,6 +67,10 @@ if 'SetObject(progressData, "playerProgress", savedProgress)' not in builder:
 ads = (ROOT / "Assets/Scripts/Ads/AdMobIntegrationGate.cs").read_text(encoding="utf-8")
 if "RequestBanner" not in ads or "RequestInterstitial" not in ads or "RequestRewarded" not in ads:
     raise SystemExit("AdMob integration gate is missing an ad format entry point")
+if "using GoogleMobileAds.Api;" not in ads or "MobileAds.Initialize(" not in ads or "IsSdkInitialized" not in ads:
+    raise SystemExit("AdMob integration gate is missing official SDK initialization")
+if "EnsureAdMobSetupAsset()" not in builder or 'AddComponent<AdMobIntegrationGate>()' not in builder:
+    raise SystemExit("Generated demo scene does not create and wire the AdMob setup asset and SDK gate")
 
 garage = (ROOT / "Assets/Scripts/Progression/CarGarageManager.cs").read_text(encoding="utf-8")
 for token in ("TryBuy(", "SelectCar(", "IsOwned("):
@@ -98,7 +107,7 @@ for token in ("Street Kings/Validate Demo Scene", "OpenSceneMode.Additive", "Arc
 
 android_setup = (ROOT / "Assets/Editor/StreetKingsAndroidReleaseSetup.cs").read_text(encoding="utf-8")
 for token in ("Configure Android Release Settings", "Validate Android Release Settings",
-              "AndroidApiLevel23", "AndroidApiLevelAuto", "AndroidArchitecture.ARM64",
+              "AndroidApiLevel24", "AndroidApiLevelAuto", "AndroidArchitecture.ARM64",
               "ScriptingImplementation.IL2CPP", "LandscapeLeft", "BuildPipeline.IsBuildTargetSupported", "StreetKingsDemo.unity", "bundleVersionCode", "Regex.IsMatch"):
     if token not in android_setup:
         raise SystemExit("Android release setup is missing required configuration: " + token)
@@ -161,4 +170,4 @@ for path in REQUIRED:
         if "\\\\nusing " in source:
             raise SystemExit("Escaped newline found in C# using directives: " + path)
 
-print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, race rewards, demo scene builder, scene validator and Android release preflight.")
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, AdMob SDK dependency/initialization, race rewards, demo scene builder, scene validator and Android release preflight.")
