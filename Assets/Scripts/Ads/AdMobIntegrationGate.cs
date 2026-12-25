@@ -32,6 +32,7 @@ namespace StreetKings3D
 
         public bool IsConfigured => setup != null && setup.HasAndroidIds;
         public bool IsSdkInitialized { get; private set; }
+        public int RewardedCashAmount => Mathf.Max(1, rewardedCashAmount);
         public bool IsRewardedAdReady
         {
             get
