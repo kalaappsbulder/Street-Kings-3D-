@@ -75,3 +75,13 @@ Do not mark the project complete until the Unity project opens without errors, t
 - The repository sanity workflow passed on the new cloud-build wiring (run #319). The Unity Editor workflow still skipped its actual compile job because Unity license secrets are not configured. No APK has been built yet.
 - GitHub only allows manually dispatching a workflow after it exists on the repository's default branch. The workflow is currently on `fix/gameplay-audit-step2`; the open project PR must be merged by the owner before the Actions UI can launch it from the default branch. Do not merge without explicit owner approval.
 - The remaining hard prerequisite is a Unity Personal activation `.ulf` plus Unity account email/password saved directly as GitHub Actions secrets. Never share these credentials in chat.
+
+## Latest verified audit (2026-12-25)
+
+- GitHub Repository checks run #323 completed successfully.
+- Unity Editor validation run #20 completed its prerequisite check, but the actual Unity import/compile/EditMode test job was skipped because UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD are not configured. A green workflow result here is not evidence that Unity compiled the C# scripts.
+- Android cloud QA APK run #1 completed its guard checks and correctly skipped the APK job because explicit manual approval and Unity license secrets were absent. No APK artifact was produced.
+- The UMP consent flow is now implemented in AdMobIntegrationGate.cs: consent information update, required consent form, CanRequestAds gate, and privacy-options form entry point. What remains is configuring a published privacy message in the AdMob/UMP dashboard, supplying a privacy-policy URL and app disclosures where required, then testing the consent states and ad callbacks on an Android device. Therefore privacy/consent implementation is present, but compliance and runtime verification are not complete.
+- The cloud build method's reflection-based App ID setup was checked against Google's v11.8.0 plugin source: LoadInstance() is internal static and GoogleMobileAdsAndroidAppId is a public writable property. This source-level compatibility check does not replace Unity compilation.
+- The repository contains only ProjectSettings/ProjectVersion.txt; it does not currently contain a committed ProjectSettings.asset. The QA build helper therefore sets the provisional Android application ID to com.kalaapps.streetkings3d. Confirm this exact package ID in the Play Console before any store release; changing it after publication creates a different Android app identity.
+- Current workflow runs are repository/static checks only. Unity compilation, generated-scene validation, Android packaging, installation, gameplay, and real ad/consent testing remain unverified.
