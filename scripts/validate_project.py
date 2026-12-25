@@ -77,6 +77,8 @@ if 'Prefix + mission.missionId.Trim()' not in missions:
 hud = (ROOT / "Assets/Scripts/UI/RaceHud.cs").read_text(encoding="utf-8")
 if "velocity.magnitude" not in hud or "TotalCheckpoints" not in hud or "ElapsedMilliseconds" not in hud:
     raise SystemExit("Race HUD is missing speed or checkpoint display")
+if "missionTracker.GetProgress(i)" not in hud or "MISSIONS  DONE" not in hud:
+    raise SystemExit("Race HUD is missing mission progress/completion feedback")
 
 menu = (ROOT / "Assets/Scripts/UI/MainMenuController.cs").read_text(encoding="utf-8")
 if "StartGame()" not in menu or "AudioListener.volume" not in menu:
@@ -116,6 +118,8 @@ garage_ui = (ROOT / "Assets/Scripts/UI/GarageMenuController.cs").read_text(encod
 for token in ("TryBuy(", "SelectCar(", "GARAGE", "AVAILABLE CASH"):
     if token not in garage_ui:
         raise SystemExit("Garage UI is missing required interaction: " + token)
+if "FindObjectOfType<PlayerProgress>()" not in garage_ui or "private PlayerProgress playerProgress;" not in garage_ui:
+    raise SystemExit("Garage UI does not cache the player progress reference")
 
 if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
     raise SystemExit("Race completion is not connected to mission progression")
