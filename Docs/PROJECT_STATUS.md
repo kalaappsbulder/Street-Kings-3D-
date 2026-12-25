@@ -18,7 +18,7 @@ Last updated: 2026-12-25
 - Offline mission progress tracker with configurable objectives and one-time cash rewards; duplicate mission IDs (including case-only variants) are rejected to prevent shared save keys from granting repeated rewards. The demo race grants the configured first-race mission on completion, and the HUD surfaces mission progress.
 - Garage UI caches the player progress reference instead of searching the scene every GUI frame.
 - Waypoint-following traffic AI configured by the generated demo scene with two primitive traffic cars on opposite waypoint routes; null/missing waypoint references are skipped safely.
-- AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
+- AdMob integration now uses the official Google Mobile Ads Unity SDK: anchored bottom banner, interstitial after every third completed race, and an optional rewarded-video HUD button that grants configurable offline cash only after the SDK reward callback. Google test ad unit IDs are enabled by default; production IDs remain stored in AdMobSetup and must only be enabled after consent/privacy and device verification.
 - Unity Editor menu tool at **Street Kings > Build Demo Scene** that generates a primitive-based demo scene, player car with WheelColliders, follow camera, checkpoint route, placeholder city, on-screen touch buttons and two waypoint-driven traffic cars; it also adds the generated scene to Build Settings.
 - Android release settings helper at **Street Kings > Configure Android Release Settings** and **Street Kings > Validate Android Release Settings**. It configures landscape, IL2CPP, ARM64 and baseline API settings, and preflights the application ID, versioning, Android Build Support and enabled demo scene without building an APK/AAB.
 - Unity Editor scene validator at **Street Kings > Validate Demo Scene**. It opens the generated scene additively and checks the Player-tagged car's four WheelCollider and wheel-visual references, camera target, race manager references, sequential unique checkpoint indices, mission IDs/targets/rewards, garage spawn/player references and unique drivable prefabs, traffic waypoint assignments, four mobile hold-control events, UI raycaster, HUD, menus, EventSystem, traffic count and Build Settings entry without entering Play Mode or building.
@@ -31,7 +31,7 @@ Last updated: 2026-12-25
 - Production car models, textures, sound, polished city art, pedestrians, AI opponents and authored mission content.
 - Production car models, upgrades, deeper economy balancing and garage polish; current garage uses three generated greybox car prefabs.
 - Online multiplayer service, matchmaking, authoritative server and anti-cheat.
-- Actual Google Mobile Ads SDK adapter, real ad units, consent and privacy implementation. The current AdMob scripts are a safe configuration scaffold only; they do not display ads yet.
+- AdMob consent/privacy flow, test-device registration and in-Editor/physical Android ad callback verification remain outstanding. The scene must be regenerated in Unity to apply the new rewarded HUD wiring; the gate and race-completion subscription are found at runtime.
 - Unity automated tests, Android device testing and signed Android APK/AAB release artifacts.
 
 ## How to create the demo scene
