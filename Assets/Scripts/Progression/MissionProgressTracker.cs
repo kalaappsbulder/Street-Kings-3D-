@@ -1,5 +1,5 @@
 using System;
-using UnityEngine;
+using System;\nusing UnityEngine;
 using UnityEngine.Events;
 
 namespace StreetKings3D
@@ -39,7 +39,7 @@ namespace StreetKings3D
         public bool AddProgress(int index, int amount = 1)
         {
             if (!Valid(index) || IsComplete(index) || amount <= 0) return false;
-            int next = Mathf.Min(Mathf.Max(1, missions[index].target), GetProgress(index) + amount);
+            int next = (int)Math.Min(Mathf.Max(1L, missions[index].target), (long)GetProgress(index) + amount);
             PlayerPrefs.SetInt(Prefix + missions[index].missionId, next);
             if (next >= Mathf.Max(1, missions[index].target))
             {
