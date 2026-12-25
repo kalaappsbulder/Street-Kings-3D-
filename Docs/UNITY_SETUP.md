@@ -26,8 +26,12 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 
 ## Android release preparation
 
-- Switch Build Settings to Android and set a unique application identifier.
-- Set version name/code, supported minimum/target API levels and landscape orientation.
+1. In Unity, run **Street Kings > Configure Android Release Settings** to apply the project's landscape, IL2CPP, ARM64 and baseline API defaults.
+2. Run **Street Kings > Validate Android Release Settings** and resolve any reported Player Settings issues.
+3. Confirm that `com.kalaapps.streetkings3d` is available and change it if it conflicts with an existing app or your publishing account.
+4. Install Android Build Support, Android SDK & NDK Tools and OpenJDK through Unity Hub.
+5. Switch Build Settings to Android and confirm the application identifier.
+- Review version name/code, supported minimum/target API levels and landscape orientation.
 - Use IL2CPP and ARM64 for a Play Store release after checking plugin compatibility.
 - Keep signing keystore and passwords outside Git.
 - Run on physical Android devices and check touch input, frame rate, thermal behavior, memory and save persistence.
