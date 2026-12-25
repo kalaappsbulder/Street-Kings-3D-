@@ -52,23 +52,21 @@ namespace StreetKings3D
                 raceProgress.IsCompleted ? "RACE COMPLETE" :
                 "Checkpoint " + Mathf.Min(raceProgress.NextCheckpoint + 1, raceProgress.TotalCheckpoints) +
                 "/" + raceProgress.TotalCheckpoints;
-            string missionText = "MISSION  NONE";
+            string missionText = "MISSIONS  NONE";
+            bool foundMission = false;
             if (missionTracker != null)
             {
-                bool foundMission = false;
                 for (int i = 0; i < missionTracker.MissionCount; i++)
                 {
-                    string title = missionTracker.GetTitle(i);
                     int target = missionTracker.GetTarget(i);
-                    if (string.IsNullOrEmpty(title) || target <= 0) continue;
+                    if (target <= 0 || string.IsNullOrEmpty(missionTracker.GetTitle(i))) continue;
                     foundMission = true;
-                    missionText = missionTracker.IsComplete(i)
-                        ? "MISSION COMPLETE"
-                        : "MISSION  " + title + " (" + missionTracker.GetProgress(i) + "/" + target + ")";
-                    if (!missionTracker.IsComplete(i)) break;
+                    if (missionTracker.IsComplete(i)) continue;
+                    missionText = "MISSION  " + missionTracker.GetProgress(i) + "/" + target;
+                    break;
                 }
-                if (foundMission && missionText == "MISSION  NONE")
-                    missionText = "ALL MISSIONS COMPLETE";
+                if (foundMission && missionText == "MISSIONS  NONE")
+                    missionText = "MISSIONS  DONE";
             }
 
             int elapsed = raceProgress != null ? raceProgress.ElapsedMilliseconds : 0;
