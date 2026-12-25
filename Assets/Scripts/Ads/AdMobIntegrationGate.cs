@@ -1,4 +1,5 @@
 using GoogleMobileAds.Api;
+using GoogleMobileAds.Common;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -52,18 +53,21 @@ namespace StreetKings3D
 
             MobileAds.Initialize((InitializationStatus status) =>
             {
-                IsSdkInitialized = status != null;
-                if (IsSdkInitialized)
+                MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    Debug.Log("Google Mobile Ads SDK initialized. Ad formats are not yet enabled.", this);
-                    onAdsConfigured?.Invoke();
-                    onSdkInitialized?.Invoke();
-                }
-                else
-                {
-                    Debug.LogError("Google Mobile Ads SDK initialization returned no status.", this);
-                    onAdsNotReady?.Invoke();
-                }
+                    IsSdkInitialized = status != null;
+                    if (IsSdkInitialized)
+                    {
+                        Debug.Log("Google Mobile Ads SDK initialized. Ad formats are not yet enabled.", this);
+                        onAdsConfigured?.Invoke();
+                        onSdkInitialized?.Invoke();
+                    }
+                    else
+                    {
+                        Debug.LogError("Google Mobile Ads SDK initialization returned no status.", this);
+                        onAdsNotReady?.Invoke();
+                    }
+                });
             });
         }
 #endif
