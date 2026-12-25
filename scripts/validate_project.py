@@ -26,6 +26,7 @@ REQUIRED = [
     "Assets/Scripts/Ads/AdMobSetup.cs",
     "Assets/Scripts/Ads/AdMobIntegrationGate.cs",
     "Assets/Editor/StreetKingsDemoSceneBuilder.cs",
+    "Assets/Editor/StreetKingsAndroidReleaseSetup.cs",
 ]
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
@@ -87,6 +88,15 @@ if "StartGame()" not in menu or "AudioListener.volume" not in menu:
 pause = (ROOT / "Assets/Scripts/UI/PauseMenuController.cs").read_text(encoding="utf-8")
 if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new GameObject("Main Menu")' not in builder:
     raise SystemExit("Pause menu is missing pause or race restart support")
+
+android_setup = (ROOT / "Assets/Editor/StreetKingsAndroidReleaseSetup.cs").read_text(encoding="utf-8")
+for token in ("Configure Android Release Settings", "Validate Android Release Settings",
+              "AndroidApiLevel23", "AndroidApiLevelAuto", "AndroidArchitecture.ARM64",
+              "ScriptingImplementation.IL2CPP", "LandscapeLeft"):
+    if token not in android_setup:
+        raise SystemExit("Android release setup is missing required configuration: " + token)
+if "BuildPipeline.BuildPlayer" in android_setup or "BuildPlayerOptions" in android_setup:
+    raise SystemExit("Android settings helper must not start an APK/AAB build")
 
 if "CreateTraffic();" not in builder or "TrafficWaypointAI" not in builder or "CreateTrafficCar(" not in builder:
     raise SystemExit("Demo scene does not create and configure traffic waypoint cars")
