@@ -107,7 +107,7 @@ for token in ("Street Kings/Validate Demo Scene", "OpenSceneMode.Additive", "Arc
 
 android_setup = (ROOT / "Assets/Editor/StreetKingsAndroidReleaseSetup.cs").read_text(encoding="utf-8")
 for token in ("Configure Android Release Settings", "Configure AdMob SDK App ID", "Validate Android Release Settings",
-              "AndroidApiLevel24", "AndroidApiLevel35", "AndroidArchitecture.ARM64",
+              "AndroidApiLevel24", "(AndroidSdkVersions)35", "AndroidArchitecture.ARM64",
               "ScriptingImplementation.IL2CPP", "LandscapeLeft", "BuildPipeline.IsBuildTargetSupported", "StreetKingsDemo.unity", "bundleVersionCode", "Regex.IsMatch"):
     if token not in android_setup:
         raise SystemExit("Android release setup is missing required configuration: " + token)
