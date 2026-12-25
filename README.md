@@ -16,18 +16,18 @@ A Unity 3D driving/racing prototype targeting Android first. iOS is a future pla
 6. Use WASD/arrow keys in the Editor. On a touch device, use the on-screen steering, throttle and brake controls.
 7. Use Start Race on the title overlay; use Pause/Restart during gameplay.
 
-The scene generator creates a primitive car, WheelColliders, follow camera, checkpoint race, placeholder city, touch controls, HUD and simple title/pause overlays. It is a greybox test scene; replace primitives with production assets before release.
+The scene generator creates a primitive car, WheelColliders, follow camera, checkpoint race, placeholder city, two waypoint-driven traffic cars, touch controls, HUD and simple title/pause overlays. It is a greybox test scene; replace primitives with production assets before release.
 
 ## Current gameplay systems
 - WheelCollider rear-wheel-drive prototype and mobile/keyboard input.
 - Race checkpoints, timer, offline cash/best-time save and first-race mission reward.
 - Speed/cash/checkpoint/time HUD, title screen, pause/restart and master volume setting.
 - Offline garage data layer, paint customization and mission tracker.
-- Waypoint traffic AI component (requires authored waypoints and traffic prefabs).
+- Two primitive waypoint-following traffic cars are included in the generated demo scene; production traffic models and expanded routes remain outstanding.
 
 ## External setup and release blockers
 - Garage UI and configured production car prefabs are not complete.
-- Traffic is not yet configured in the generated scene.
+- Traffic in the generated scene uses primitive placeholder cars and a short test route; production traffic models and collision tuning remain outstanding.
 - Production art, sound, pedestrians, AI opponents and authored mission content are not included.
 - Online multiplayer/matchmaking/server validation are not implemented.
 - AdMob scripts are placeholders only. The Google Mobile Ads Unity SDK, consent/privacy flow and owner-provided app/ad-unit IDs are required before ads can serve.
