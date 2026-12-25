@@ -1,43 +1,101 @@
+using GoogleMobileAds.Api;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace StreetKings3D
 {
-    /// <summary>Safe AdMob integration gate; real SDK calls are enabled after SDK and owner IDs are supplied.</summary>
+    /// <summary>
+    /// Initializes the official Google Mobile Ads SDK after owner IDs are configured.
+    /// Ad format loading/showing is implemented in the dedicated ad-placement step.
+    /// </summary>
     public sealed class AdMobIntegrationGate : MonoBehaviour
     {
         [SerializeField] private AdMobSetup setup;
         [SerializeField] private UnityEvent onAdsConfigured;
         [SerializeField] private UnityEvent onAdsNotReady;
+        [SerializeField] private UnityEvent onSdkInitialized;
+
+        private bool initializationStarted;
 
         public bool IsConfigured => setup != null && setup.HasAndroidIds;
+        public bool IsSdkInitialized { get; private set; }
 
         private void Start()
         {
-            if (IsConfigured) onAdsConfigured?.Invoke();
-            else
+            if (!IsConfigured)
             {
-                Debug.Log("AdMob is not activated: add the Google Mobile Ads Unity plugin and owner-provided IDs.", this);
+                Debug.LogWarning("AdMob is not activated: assign an AdMobSetup asset with all Android IDs.", this);
                 onAdsNotReady?.Invoke();
+                return;
             }
+
+            if (!Application.isMobilePlatform)
+            {
+                Debug.Log("AdMob SDK initialization is skipped outside a mobile player.", this);
+                return;
+            }
+
+#if UNITY_ANDROID
+            InitializeGoogleMobileAds();
+#elif UNITY_IOS
+            Debug.LogWarning("iOS AdMob App ID is not configured yet; Android integration is the current target.", this);
+#else
+            Debug.Log("AdMob SDK initialization is not supported on this platform.", this);
+#endif
         }
+
+#if UNITY_ANDROID
+        private void InitializeGoogleMobileAds()
+        {
+            if (initializationStarted) return;
+            initializationStarted = true;
+
+            MobileAds.Initialize((InitializationStatus status) =>
+            {
+                IsSdkInitialized = status != null;
+                if (IsSdkInitialized)
+                {
+                    Debug.Log("Google Mobile Ads SDK initialized. Ad formats are not yet enabled.", this);
+                    onAdsConfigured?.Invoke();
+                    onSdkInitialized?.Invoke();
+                }
+                else
+                {
+                    Debug.LogError("Google Mobile Ads SDK initialization returned no status.", this);
+                    onAdsNotReady?.Invoke();
+                }
+            });
+        }
+#endif
 
         public void RequestBanner()
         {
-            if (!IsConfigured) { Debug.LogWarning("Banner ad unavailable until AdMob setup is complete.", this); return; }
-            Debug.Log("AdMob IDs configured. Connect the Google Mobile Ads SDK banner adapter before release.", this);
+            if (!IsSdkInitialized)
+            {
+                Debug.LogWarning("Banner ad unavailable until the Google Mobile Ads SDK initializes.", this);
+                return;
+            }
+            Debug.Log("SDK initialized. Banner placement implementation is scheduled for the ad-formats step.", this);
         }
 
         public void RequestInterstitial()
         {
-            if (!IsConfigured) { Debug.LogWarning("Interstitial ad unavailable until AdMob setup is complete.", this); return; }
-            Debug.Log("AdMob IDs configured. Connect the Google Mobile Ads SDK interstitial adapter before release.", this);
+            if (!IsSdkInitialized)
+            {
+                Debug.LogWarning("Interstitial ad unavailable until the Google Mobile Ads SDK initializes.", this);
+                return;
+            }
+            Debug.Log("SDK initialized. Interstitial placement implementation is scheduled for the ad-formats step.", this);
         }
 
         public void RequestRewarded()
         {
-            if (!IsConfigured) { Debug.LogWarning("Rewarded ad unavailable until AdMob setup is complete.", this); return; }
-            Debug.Log("AdMob IDs configured. Connect the Google Mobile Ads SDK rewarded adapter before release.", this);
+            if (!IsSdkInitialized)
+            {
+                Debug.LogWarning("Rewarded ad unavailable until the Google Mobile Ads SDK initializes.", this);
+                return;
+            }
+            Debug.Log("SDK initialized. Rewarded placement implementation is scheduled for the ad-formats step.", this);
         }
     }
 }
