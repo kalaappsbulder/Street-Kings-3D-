@@ -46,6 +46,27 @@ public sealed class MobileDriveInput : MonoBehaviour
     public void PressBrake() => brakeHeld = true;
     public void ReleaseBrake() => brakeHeld = false;
 
+    private void ResetInput()
+    {
+        leftHeld = rightHeld = throttleHeld = brakeHeld = false;
+        Steering = Throttle = Brake = 0f;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        if (!hasFocus) ResetInput();
+    }
+
+    private void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused) ResetInput();
+    }
+
+    private void OnDisable()
+    {
+        ResetInput();
+    }
+
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;

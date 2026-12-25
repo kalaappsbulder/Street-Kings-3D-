@@ -2,9 +2,10 @@ using UnityEngine;
 
 namespace StreetKings3D
 {
-    /// <summary>Applies a selected paint color to assigned car body renderers.</summary>
+    /// <summary>Applies and persists a selected paint color on assigned car body renderers.</summary>
     public sealed class CarPaintCustomization : MonoBehaviour
     {
+        private const string PaintKey = "street_kings_3d_paint";
         [SerializeField] private Renderer[] bodyRenderers;
         [SerializeField] private Color[] availablePaints =
         {
@@ -12,6 +13,7 @@ namespace StreetKings3D
         };
 
         public int PaintCount => availablePaints == null ? 0 : availablePaints.Length;
+        public int SelectedPaintIndex => PlayerPrefs.GetInt(PaintKey, 0);
 
         public bool ApplyPaint(int index)
         {
@@ -19,20 +21,24 @@ namespace StreetKings3D
                 bodyRenderers == null) return false;
 
             Color paint = availablePaints[index];
+            bool applied = false;
             foreach (Renderer body in bodyRenderers)
             {
                 if (body == null) continue;
-                // material creates an instance, so shared project materials are not modified.
                 body.material.color = paint;
+                applied = true;
             }
-            PlayerPrefs.SetInt("street_kings_3d_paint", index);
+
+            if (!applied) return false;
+            PlayerPrefs.SetInt(PaintKey, index);
+            PlayerPrefs.Save();
             return true;
         }
 
         private void Start()
         {
-            int savedIndex = PlayerPrefs.GetInt("street_kings_3d_paint", 0);
-            ApplyPaint(savedIndex);
+            int savedIndex = Mathf.Clamp(SelectedPaintIndex, 0, Mathf.Max(0, PaintCount - 1));
+            if (PaintCount > 0) ApplyPaint(savedIndex);
         }
     }
 }

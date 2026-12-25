@@ -22,11 +22,23 @@ namespace StreetKings3D
         public void CompleteRace(int rewardCash, int elapsedMilliseconds)
         {
             if (Data == null) Load();
-            Data.cash = Mathf.Max(0, Data.cash + Mathf.Max(0, rewardCash));
-            Data.racesCompleted++;
+
+            long updatedCash = (long)Data.cash + Mathf.Max(0, rewardCash);
+            Data.cash = (int)Math.Min(int.MaxValue, Math.Max(0L, updatedCash));
+            if (Data.racesCompleted < int.MaxValue) Data.racesCompleted++;
+
             if (elapsedMilliseconds > 0 &&
                 (Data.bestRaceTimeMilliseconds == 0 || elapsedMilliseconds < Data.bestRaceTimeMilliseconds))
                 Data.bestRaceTimeMilliseconds = elapsedMilliseconds;
+
+            Save();
+        }
+
+        public void GrantCash(int amount)
+        {
+            if (Data == null) Load();
+            long updatedCash = (long)Data.cash + Mathf.Max(0, amount);
+            Data.cash = (int)Math.Min(int.MaxValue, Math.Max(0L, updatedCash));
             Save();
         }
 
@@ -34,6 +46,7 @@ namespace StreetKings3D
         {
             if (Data == null) Load();
             if (amount < 0 || Data.cash < amount) return false;
+
             Data.cash -= amount;
             Save();
             return true;
@@ -49,18 +62,32 @@ namespace StreetKings3D
         public void Load()
         {
             string json = PlayerPrefs.GetString(SaveKey, string.Empty);
-            if (string.IsNullOrEmpty(json)) Data = new PlayerProgressData();
-            else
+            if (string.IsNullOrEmpty(json))
             {
-                try { Data = JsonUtility.FromJson<PlayerProgressData>(json) ?? new PlayerProgressData(); }
-                catch (Exception) { Data = new PlayerProgressData(); }
+                Data = new PlayerProgressData();
+                return;
             }
+
+            try
+            {
+                Data = JsonUtility.FromJson<PlayerProgressData>(json) ?? new PlayerProgressData();
+            }
+            catch (Exception)
+            {
+                Data = new PlayerProgressData();
+            }
+
+            // Repair invalid or older save values before gameplay uses them.
+            Data.cash = Mathf.Max(0, Data.cash);
+            Data.racesCompleted = Mathf.Max(0, Data.racesCompleted);
+            Data.bestRaceTimeMilliseconds = Mathf.Max(0, Data.bestRaceTimeMilliseconds);
         }
 
         public void ResetProgress()
         {
             PlayerPrefs.DeleteKey(SaveKey);
             Data = new PlayerProgressData();
+            PlayerPrefs.Save();
         }
     }
 }
