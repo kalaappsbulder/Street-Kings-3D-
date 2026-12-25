@@ -55,16 +55,21 @@ public sealed class ArcadeCarController : MonoBehaviour
         throttle = Mathf.Clamp01(throttle);
         brake = Mathf.Clamp01(brake);
 
+        // The brake pedal also acts as reverse once the car is almost stopped.
+        // At speed it remains a conventional brake, avoiding sudden direction flips.
+        float forwardSpeedKph = Vector3.Dot(body.velocity, transform.forward) * 3.6f;
+        bool reverseRequested = brake > 0.05f && Mathf.Abs(forwardSpeedKph) < 2f;
+        float driveInput = reverseRequested ? -brake : throttle;
         float speedKph = body.velocity.magnitude * 3.6f;
         float speedFactor = Mathf.Clamp01(1f - speedKph / Mathf.Max(1f, maxSpeedKph));
-        float torque = throttle * motorTorque * speedFactor;
+        float torque = driveInput * motorTorque * speedFactor;
 
         frontLeft.steerAngle = steer * maxSteerAngle;
         frontRight.steerAngle = steer * maxSteerAngle;
         rearLeft.motorTorque = torque;
         rearRight.motorTorque = torque;
 
-        float appliedBrake = brake * brakeTorque;
+        float appliedBrake = reverseRequested ? 0f : brake * brakeTorque;
         frontLeft.brakeTorque = appliedBrake;
         frontRight.brakeTorque = appliedBrake;
         rearLeft.brakeTorque = appliedBrake;
