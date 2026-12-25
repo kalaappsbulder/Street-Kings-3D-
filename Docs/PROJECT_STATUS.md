@@ -7,6 +7,7 @@ Last updated: 2026-12-25
 - Unity 2022.3.62f1 project/package scaffold.
 - Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs and missing-wheel diagnostics.
 - Touch hold input state for steering, throttle and brake.
+- Runtime demo HUD showing speed, saved cash and checkpoint/race-complete status.
 - Smooth third-person follow camera and wheel mesh pose synchronization.
 - Ordered trigger checkpoints, elapsed race timing, one-time race completion event, and offline cash/best-time reward integration.
 - Runtime placeholder city block generator.
