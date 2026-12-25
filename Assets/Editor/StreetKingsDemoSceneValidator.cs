@@ -39,7 +39,10 @@ public static class StreetKingsDemoSceneValidator
 
         List<GameObject> objects = new List<GameObject>();
         foreach (GameObject root in scene.GetRootGameObjects())
-            objects.AddRange(root.GetComponentsInChildren<Transform>(true).SelectTransforms());
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+                objects.Add(child.gameObject);
+        }
 
         CheckComponent<ArcadeCarController>(objects, "Player car driving controller", issues);
         CheckComponent<Rigidbody>(objects, "Player/traffic rigidbody", issues);
@@ -116,11 +119,3 @@ public static class StreetKingsDemoSceneValidator
     }
 }
 
-internal static class StreetKingsTransformCollection
-{
-    public static IEnumerable<GameObject> SelectTransforms(this IEnumerable<Transform> transforms)
-    {
-        foreach (Transform transform in transforms)
-            yield return transform.gameObject;
-    }
-}
