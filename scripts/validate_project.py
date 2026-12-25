@@ -16,6 +16,7 @@ REQUIRED = [
     "Assets/Scripts/Racing/RaceProgress.cs",
     "Assets/Scripts/World/ProceduralCityBlock.cs",
     "Assets/Scripts/Progression/PlayerProgress.cs",
+    "Assets/Editor/StreetKingsDemoSceneBuilder.cs",
 ]
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
@@ -35,4 +36,8 @@ for path in REQUIRED:
         if not source.strip() or "using UnityEngine;" not in source:
             raise SystemExit("Invalid or empty Unity C# source: " + path)
 
-print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version and package JSON.")
+builder = (ROOT / "Assets/Editor/StreetKingsDemoSceneBuilder.cs").read_text(encoding="utf-8")
+if "Street Kings/Build Demo Scene" not in builder or "StreetKingsDemo.unity" not in builder:
+    raise SystemExit("Demo scene builder is missing its menu command or scene path")
+
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON and demo scene builder.")
