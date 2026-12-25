@@ -8,6 +8,7 @@ REQUIRED = [
     "ProjectSettings/ProjectVersion.txt",
     "Packages/manifest.json",
     "Assets/Scripts/Vehicle/ArcadeCarController.cs",
+    "Assets/Scripts/UI/RaceHud.cs",
     "Assets/Scripts/Vehicle/MobileDriveInput.cs",
     "Assets/Scripts/Vehicle/CameraFollow.cs",
     "Assets/Scripts/Vehicle/WheelVisuals.cs",
@@ -65,6 +66,10 @@ for token in ("TryBuy(", "SelectCar(", "IsOwned("):
 missions = (ROOT / "Assets/Scripts/Progression/MissionProgressTracker.cs").read_text(encoding="utf-8")
 if "AddProgress(" not in missions or "GrantCash(" not in missions:
     raise SystemExit("Mission progression or reward integration is missing")
+
+hud = (ROOT / "Assets/Scripts/UI/RaceHud.cs").read_text(encoding="utf-8")
+if "velocity.magnitude" not in hud or "TotalCheckpoints" not in hud:
+    raise SystemExit("Race HUD is missing speed or checkpoint display")
 
 if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
     raise SystemExit("Race completion is not connected to mission progression")
