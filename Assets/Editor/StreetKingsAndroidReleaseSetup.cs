@@ -33,6 +33,50 @@ public static class StreetKingsAndroidReleaseSetup
             "OK");
     }
 
+    [MenuItem("Street Kings/Configure AdMob SDK App ID")]
+    public static void ConfigureAdMobSdkAppId()
+    {
+        StreetKings3D.AdMobSetup setup =
+            AssetDatabase.LoadAssetAtPath<StreetKings3D.AdMobSetup>("Assets/Settings/AdMobSetup.asset");
+        if (setup == null || string.IsNullOrWhiteSpace(setup.AndroidAppId))
+        {
+            EditorUtility.DisplayDialog("AdMob Setup Missing",
+                "Run Street Kings > Build Demo Scene first so the AdMobSetup asset is created.",
+                "OK");
+            return;
+        }
+
+        ScriptableObject sdkSettings =
+            AssetDatabase.LoadAssetAtPath<ScriptableObject>(
+                "Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset");
+        if (sdkSettings == null)
+        {
+            EditorUtility.DisplayDialog("Google Mobile Ads Settings Missing",
+                "Open Assets > Google Mobile Ads > Settings once so the plugin creates its settings asset, then run this command again.",
+                "OK");
+            return;
+        }
+
+        SerializedObject settings = new SerializedObject(sdkSettings);
+        SerializedProperty appId = settings.FindProperty("adMobAndroidAppId");
+        if (appId == null)
+        {
+            EditorUtility.DisplayDialog("Unsupported SDK Settings",
+                "The installed Google Mobile Ads settings asset does not expose the expected Android App ID field. Configure it in the Google Mobile Ads Settings window.",
+                "OK");
+            return;
+        }
+
+        appId.stringValue = setup.AndroidAppId.Trim();
+        settings.ApplyModifiedProperties();
+        EditorUtility.SetDirty(sdkSettings);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Street Kings Android AdMob App ID copied into Google Mobile Ads SDK settings.");
+        EditorUtility.DisplayDialog("AdMob App ID Configured",
+            "The Android App ID was copied into Google Mobile Ads settings. SDK package resolution and Android build validation are still required.",
+            "OK");
+    }
+
     [MenuItem("Street Kings/Validate Android Release Settings")]
     public static void ValidateAndroidReleaseSettings()
     {
