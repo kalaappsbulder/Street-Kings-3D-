@@ -10,7 +10,7 @@ Last updated: 2026-12-25
 - Runtime demo HUD showing speed, saved cash, checkpoint/race-complete status and elapsed race time.
 - Title overlay with Start Race, saved master volume and Quit; pause overlay with Resume and Restart Race.
 - Smooth third-person follow camera and wheel mesh pose synchronization.
-- Ordered trigger checkpoints, elapsed race timing, one-time race completion event, and offline cash/best-time reward integration.
+- Ordered trigger checkpoints, elapsed race timing that freezes at the finish, one-time race completion event, and offline cash/best-time reward integration.
 - Runtime placeholder city block generator.
 - Local offline cash/race-count/best-time save with invalid-value repair and overflow guards.
 - Basic selectable car body paint colors.
