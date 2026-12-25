@@ -17,37 +17,47 @@ namespace StreetKings3D
 
         private void Awake()
         {
-            if (playerBody == null)
-            {
-                GameObject player = GameObject.FindGameObjectWithTag("Player");
-                if (player != null) playerBody = player.GetComponent<Rigidbody>();
-            }
             if (raceProgress == null) raceProgress = FindObjectOfType<RaceProgress>();
-            if (playerBody != null)
-            {
-                startPosition = playerBody.position;
-                startRotation = playerBody.rotation;
-            }
+            FindPlayerBody();
+            CaptureRestartPoint();
         }
 
         private void Update()
         {
             if (playerBody == null)
             {
-                GameObject player = GameObject.FindGameObjectWithTag("Player");
-                if (player != null)
-                {
-                    playerBody = player.GetComponent<Rigidbody>();
-                    if (playerBody != null)
-                    {
-                        startPosition = playerBody.position;
-                        startRotation = playerBody.rotation;
-                    }
-                }
+                FindPlayerBody();
+                CaptureRestartPoint();
             }
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (Input.GetKeyDown(KeyCode.Escape)) TogglePause();
 #endif
+        }
+
+        /// <summary>Updates the restart target after the garage replaces the active player car.</summary>
+        public void SetPlayerBody(Rigidbody newBody, bool resetRace = true)
+        {
+            if (newBody == null) return;
+            playerBody = newBody;
+            CaptureRestartPoint();
+            if (resetRace)
+            {
+                if (raceProgress == null) raceProgress = FindObjectOfType<RaceProgress>();
+                if (raceProgress != null) raceProgress.ResetRace();
+            }
+        }
+
+        private void FindPlayerBody()
+        {
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null) playerBody = player.GetComponent<Rigidbody>();
+        }
+
+        private void CaptureRestartPoint()
+        {
+            if (playerBody == null) return;
+            startPosition = playerBody.position;
+            startRotation = playerBody.rotation;
         }
 
         public void TogglePause()
