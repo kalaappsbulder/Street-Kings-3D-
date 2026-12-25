@@ -44,9 +44,23 @@ public static class StreetKingsDemoSceneValidator
                 objects.Add(child.gameObject);
         }
 
-        CheckComponent<ArcadeCarController>(objects, "Player car driving controller", issues);
+        GameObject player = objects.Find(item => item.CompareTag("Player"));
+        if (player == null)
+        {
+            issues.Add("No GameObject tagged Player was found.");
+        }
+        else
+        {
+            if (player.GetComponent<Rigidbody>() == null)
+                issues.Add("Player car is missing Rigidbody.");
+            if (player.GetComponent<ArcadeCarController>() == null)
+                issues.Add("Player car is missing ArcadeCarController.");
+            if (player.GetComponent<WheelVisuals>() == null)
+                issues.Add("Player car is missing WheelVisuals.");
+            if (player.GetComponent<CarPaintCustomization>() == null)
+                issues.Add("Player car is missing CarPaintCustomization.");
+        }
         CheckComponent<Rigidbody>(objects, "Player/traffic rigidbody", issues);
-        CheckComponent<WheelVisuals>(objects, "Wheel visual controller", issues);
         CheckComponent<CameraFollow>(objects, "Follow camera", issues);
         CheckComponent<MobileDriveInput>(objects, "Mobile driving input", issues);
         CheckComponent<RaceProgress>(objects, "Race progress manager", issues);
