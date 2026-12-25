@@ -71,6 +71,19 @@ If no computer with Unity Hub is available, the Unity Personal `.ulf` activation
 
 Never commit private publisher credentials.
 
+### Build an Android QA APK in the cloud (phone-only workflow)
+
+The repository includes **Android cloud QA APK (manual, approval-gated)**. It uses GameCI and Unity 2022.3.62f1 to generate the demo scene, configure the owner-provided AdMob App ID, compile IL2CPP for ARM64, and create a development/test APK. Google's test ad units remain enabled. This is for private installation testing only, not a signed Play Store release.
+
+1. The repository owner must add Unity Personal activation secrets under **GitHub > Settings > Secrets and variables > Actions**: `UNITY_LICENSE` (contents of a Unity Personal `.ulf` file), `UNITY_EMAIL`, and `UNITY_PASSWORD`. GameCI's Personal-license flow requires a one-time activation to create the `.ulf`; a Unity account login alone is not enough.
+2. Never paste the Unity password, license file, or GitHub token into this chat or a repository file. Enter them only in GitHub's encrypted Actions secrets.
+3. Once this workflow is available on the repository's default branch, open **Actions > Android cloud QA APK (manual, approval-gated) > Run workflow**.
+4. Leave **confirm_apk_build** false unless you explicitly want that QA APK build. To approve one build, select true and run it. Missing license secrets or false approval safely prevents the build.
+5. After a successful run, open its **Artifacts** section and download `Street-Kings-3D-Android-QA-APK` to the Android phone. Install it, allow installation from that source if Android asks, and test launch, controls, races, pause/restart, garage, saves, consent form and Google test ads.
+6. This is a development APK, not a release build. It is not signed with a Play Store upload key. Do not upload it to Google Play. Store signing, release configuration and final approval remain separate.
+
+The workflow is manual and approval-gated: repository pushes never start an APK build. GitHub requires a workflow to exist on the default branch before it can be launched from the Actions UI. Do not merge the open project pull request unless the owner explicitly approves that merge.
+
 ## iOS future phase
 
 iOS is not configured. It will require Apple build tooling, iOS Player Settings, signing/provisioning, compatible plugin setup and physical-device testing.
