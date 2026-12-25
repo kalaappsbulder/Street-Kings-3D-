@@ -19,10 +19,10 @@ A Unity 3D driving/racing prototype targeting Android first. iOS is a future pla
 The scene generator creates a primitive car, WheelColliders, follow camera, checkpoint race, placeholder city, two waypoint-driven traffic cars, touch controls, HUD and simple title/pause overlays. It is a greybox test scene; replace primitives with production assets before release.
 
 ## Current gameplay systems
-- WheelCollider rear-wheel-drive prototype and mobile/keyboard input.
+- WheelCollider rear-wheel-drive prototype, mobile/keyboard input, and low-speed reverse using the brake control.
 - Race checkpoints, timer, offline cash/best-time save and first-race mission reward.
 - Speed/cash/checkpoint/time HUD, title screen, pause/restart and master volume setting.
-- Offline garage with three generated car prefabs, purchase/select UI, persistent paint customization and first-race mission tracker.
+- Offline garage with three generated car prefabs, purchase/select UI, saved selected-car restoration between sessions, persistent paint customization and first-race mission tracker.
 - Two primitive waypoint-following traffic cars are included in the generated demo scene; production traffic models and expanded routes remain outstanding.
 
 ## External setup and release blockers
