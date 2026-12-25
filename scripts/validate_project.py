@@ -29,6 +29,8 @@ REQUIRED = [
     "Assets/Editor/StreetKingsAndroidReleaseSetup.cs",
     "Assets/Editor/StreetKingsDemoSceneValidator.cs",
     ".github/workflows/unity-editor-validation.yml",
+    ".github/workflows/android-cloud-qa-apk.yml",
+    "Assets/Editor/StreetKingsCloudBuild.cs",
 ]
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
@@ -192,6 +194,27 @@ for token in ("workflow_dispatch:", "game-ci/unity-test-runner@v4", "unityVersio
 if "game-ci/unity-builder@" in cloud_workflow or "targetPlatform: Android" in cloud_workflow:
     raise SystemExit("Cloud validation workflow must not build an APK/AAB")
 
+android_build_workflow = (ROOT / ".github/workflows/android-cloud-qa-apk.yml").read_text(encoding="utf-8")
+for token in ("workflow_dispatch:", "confirm_apk_build:", "default: false",
+              "game-ci/unity-builder@v4", "targetPlatform: Android",
+              "buildMethod: StreetKingsCloudBuild.BuildAndroidTestApk",
+              "UNITY_LICENSE", "UNITY_EMAIL", "UNITY_PASSWORD",
+              "actions/upload-artifact@v4", "StreetKings3D-QA.apk"):
+    if token not in android_build_workflow:
+        raise SystemExit("Android cloud QA build workflow is missing required configuration: " + token)
+if "if: needs.check-prerequisites.outputs.approved == 'true'" not in android_build_workflow:
+    raise SystemExit("Android cloud QA build is not gated by explicit manual approval")
+cloud_builder = (ROOT / "Assets/Editor/StreetKingsCloudBuild.cs").read_text(encoding="utf-8")
+for token in ("BuildAndroidTestApk()", "StreetKingsDemoSceneBuilder.BuildDemoScene()",
+              "ConfigureGoogleMobileAdsAppId()", "BuildPipeline.BuildPlayer(options)",
+              "BuildOptions.Development", "AndroidApiLevel24", "(AndroidSdkVersions)35",
+              "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP",
+              "BuildResult.Succeeded", "EditorApplication.Exit(1)"):
+    if token not in cloud_builder:
+        raise SystemExit("Cloud Android build method is missing required behavior: " + token)
+if "useGoogleTestAds = true" not in ads:
+    raise SystemExit("Cloud QA APK must keep Google test ads enabled by default")
+
 # Catch common accidental truncation in checked-in C# source. This is not a C# compiler.
 for path in REQUIRED:
     if path.endswith(".cs"):
@@ -201,4 +224,4 @@ for path in REQUIRED:
         if "\\\\nusing " in source:
             raise SystemExit("Escaped newline found in C# using directives: " + path)
 
-print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, AdMob SDK dependency/initialization, race rewards, demo scene builder, scene validator, Android release preflight and no-APK cloud validation workflow.")
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, AdMob SDK dependency/initialization, race rewards, demo scene builder, scene validator, Android release preflight and no-APK cloud validation and approval-gated Android QA build workflows.")
