@@ -18,6 +18,7 @@ namespace StreetKings3D
         private float raceStartedAt;
 
         public int NextCheckpoint => nextCheckpoint;
+        public int TotalCheckpoints => Mathf.Max(1, totalCheckpoints);
         public bool IsCompleted => completed;
         public int ElapsedMilliseconds => raceStartedAt <= 0f
             ? 0 : Mathf.Max(0, Mathf.RoundToInt((Time.time - raceStartedAt) * 1000f));
