@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
@@ -38,8 +39,11 @@ public static class StreetKingsAndroidReleaseSetup
         List<string> issues = new List<string>();
         string applicationId = PlayerSettings.GetApplicationIdentifier(BuildTargetGroup.Android);
 
-        if (string.IsNullOrWhiteSpace(applicationId) || !applicationId.Contains("."))
+        if (string.IsNullOrWhiteSpace(applicationId) ||
+            !Regex.IsMatch(applicationId, @"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$"))
             issues.Add("Set a valid Android application identifier.");
+        if (string.IsNullOrWhiteSpace(PlayerSettings.bundleVersion) || PlayerSettings.Android.bundleVersionCode < 1)
+            issues.Add("Set a valid app version name and positive Android version code.");
         if (PlayerSettings.GetScriptingBackend(BuildTargetGroup.Android) != ScriptingImplementation.IL2CPP)
             issues.Add("Set the Android scripting backend to IL2CPP.");
         if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
@@ -49,11 +53,26 @@ public static class StreetKingsAndroidReleaseSetup
         if (PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeLeft &&
             PlayerSettings.defaultInterfaceOrientation != UIOrientation.LandscapeRight)
             issues.Add("Set the default orientation to landscape.");
+        if (!BuildPipeline.IsBuildTargetSupported(BuildTargetGroup.Android, BuildTarget.Android))
+            issues.Add("Install Android Build Support, Android SDK/NDK and OpenJDK through Unity Hub.");
+        if (AssetDatabase.LoadAssetAtPath<SceneAsset>("Assets/Scenes/StreetKingsDemo.unity") == null)
+            issues.Add("Generate the demo scene using Street Kings > Build Demo Scene.");
+        bool demoSceneEnabled = false;
+        foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+        {
+            if (scene.path == "Assets/Scenes/StreetKingsDemo.unity" && scene.enabled)
+            {
+                demoSceneEnabled = true;
+                break;
+            }
+        }
+        if (!demoSceneEnabled)
+            issues.Add("Add and enable the StreetKingsDemo scene in Build Settings.");
 
         if (issues.Count == 0)
         {
-            Debug.Log("Street Kings Android Player Settings validation passed. This does not verify SDK installation, signing, compilation or device behavior.");
-            EditorUtility.DisplayDialog("Android Settings", "Player Settings validation passed. SDK installation, signing, compilation and device testing still need to be checked.", "OK");
+            Debug.Log("Street Kings Android release preflight passed. This does not verify signing, compilation or device behavior.");
+            EditorUtility.DisplayDialog("Android Settings", "Android release preflight passed. Signing, Unity compilation and physical-device testing still need to be checked.", "OK");
             return;
         }
 
