@@ -22,7 +22,7 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 - **Garage:** configure unique car IDs, unlock prices, actual car prefab assets and a spawn point on `CarGarageManager`. A polished garage screen is still outstanding.
 - **Paint:** assign the body renderers on each vehicle's `CarPaintCustomization`.
 - **Missions:** configure unique mission IDs, titles, targets and rewards on `MissionProgressTracker`. The demo scene includes a first-race objective.
-- **Traffic:** create traffic prefabs with Rigidbody and `TrafficWaypointAI`; assign a closed route of waypoint transforms. Traffic is not spawned in the demo scene yet.
+- **Traffic:** the generated demo includes two primitive traffic cars with Rigidbody and opposite waypoint routes. Replace them with production prefabs and tune routes, speeds and collision behavior before release.
 
 ## Android release preparation
 
