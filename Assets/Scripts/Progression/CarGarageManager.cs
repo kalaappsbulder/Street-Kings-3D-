@@ -28,7 +28,7 @@ namespace StreetKings3D
             get
             {
                 for (int i = 0; i < CarCount; i++)
-                    if (ValidIndex(i) && string.Equals(cars[i].carId, SelectedCarId, StringComparison.Ordinal))
+                    if (ValidIndex(i) && string.Equals(cars[i].carId.Trim(), SelectedCarId, StringComparison.Ordinal))
                         return i;
                 return CarCount > 0 && ValidIndex(0) ? 0 : -1;
             }
@@ -44,33 +44,42 @@ namespace StreetKings3D
         {
             // Restore the previously selected owned car when a new session starts.
             int savedIndex = SelectedCarIndex;
-            if (savedIndex > 0 && IsOwned(savedIndex) && cars[savedIndex].carPrefab != null)
+            if (savedIndex > 0 && IsOwned(savedIndex) && HasDrivablePrefab(savedIndex))
                 SelectCar(savedIndex);
         }
 
         public bool IsOwned(int index)
         {
             if (!ValidIndex(index)) return false;
-            return index == 0 || PlayerPrefs.GetInt(OwnedKey(cars[index].carId), 0) == 1;
+            return index == 0 || PlayerPrefs.GetInt(OwnedKey(cars[index].carId.Trim()), 0) == 1;
         }
 
         public bool TryBuy(int index)
         {
-            if (!ValidIndex(index) || IsOwned(index) || playerProgress == null) return false;
+            if (!ValidIndex(index) || IsOwned(index) || !HasDrivablePrefab(index) || playerProgress == null)
+                return false;
             if (!playerProgress.TrySpendCash(Mathf.Max(0, cars[index].unlockPrice))) return false;
-            PlayerPrefs.SetInt(OwnedKey(cars[index].carId), 1);
+            PlayerPrefs.SetInt(OwnedKey(cars[index].carId.Trim()), 1);
             PlayerPrefs.Save();
             return true;
         }
 
         public bool SelectCar(int index)
         {
-            if (!ValidIndex(index) || !IsOwned(index) || cars[index].carPrefab == null) return false;
+            if (!ValidIndex(index) || !IsOwned(index) || !HasDrivablePrefab(index)) return false;
 
             Vector3 position = spawnPoint != null ? spawnPoint.position : transform.position;
             Quaternion rotation = spawnPoint != null ? spawnPoint.rotation : transform.rotation;
             GameObject replacement = Instantiate(cars[index].carPrefab, position, rotation);
             if (replacement == null) return false;
+
+            Rigidbody replacementBody = replacement.GetComponent<Rigidbody>();
+            if (replacementBody == null || replacement.GetComponent<ArcadeCarController>() == null)
+            {
+                Destroy(replacement);
+                Debug.LogError("Garage car prefab must contain a Rigidbody and ArcadeCarController.", this);
+                return false;
+            }
 
             replacement.tag = "Player";
             GameObject previousCar = activeCar;
@@ -81,24 +90,35 @@ namespace StreetKings3D
             foreach (CameraFollow cameraFollow in cameras)
                 if (cameraFollow != null) cameraFollow.SetTarget(replacement.transform);
 
+            PauseMenuController pauseMenu = FindObjectOfType<PauseMenuController>();
+            if (pauseMenu != null) pauseMenu.SetPlayerBody(replacementBody);
+
             if (previousCar != null && previousCar != replacement) Destroy(previousCar);
-            PlayerPrefs.SetString(SelectedCarKey, cars[index].carId);
+            PlayerPrefs.SetString(SelectedCarKey, cars[index].carId.Trim());
             PlayerPrefs.Save();
             return true;
         }
 
-        public string GetCarId(int index) => ValidIndex(index) ? cars[index].carId : string.Empty;
+        public string GetCarId(int index) => ValidIndex(index) ? cars[index].carId.Trim() : string.Empty;
         public int GetCarPrice(int index) => ValidIndex(index) ? Mathf.Max(0, cars[index].unlockPrice) : -1;
+
+        private bool HasDrivablePrefab(int index)
+        {
+            if (!ValidIndex(index) || cars[index].carPrefab == null) return false;
+            return cars[index].carPrefab.GetComponent<Rigidbody>() != null &&
+                   cars[index].carPrefab.GetComponent<ArcadeCarController>() != null;
+        }
 
         private bool ValidIndex(int index)
         {
             if (cars == null || index < 0 || index >= cars.Length || cars[index] == null ||
                 string.IsNullOrWhiteSpace(cars[index].carId)) return false;
 
+            string id = cars[index].carId.Trim();
             for (int i = 0; i < cars.Length; i++)
             {
-                if (i == index || cars[i] == null) continue;
-                if (string.Equals(cars[i].carId, cars[index].carId, StringComparison.Ordinal))
+                if (i == index || cars[i] == null || string.IsNullOrWhiteSpace(cars[i].carId)) continue;
+                if (string.Equals(id, cars[i].carId.Trim(), StringComparison.OrdinalIgnoreCase))
                     return false;
             }
             return true;
