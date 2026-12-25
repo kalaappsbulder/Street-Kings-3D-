@@ -32,6 +32,19 @@ namespace StreetKings3D
 
         private void Update()
         {
+            if (playerBody == null)
+            {
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player != null)
+                {
+                    playerBody = player.GetComponent<Rigidbody>();
+                    if (playerBody != null)
+                    {
+                        startPosition = playerBody.position;
+                        startRotation = playerBody.rotation;
+                    }
+                }
+            }
 #if UNITY_EDITOR || UNITY_STANDALONE
             if (Input.GetKeyDown(KeyCode.Escape)) TogglePause();
 #endif
