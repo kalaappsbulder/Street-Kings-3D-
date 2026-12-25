@@ -16,6 +16,11 @@ REQUIRED = [
     "Assets/Scripts/Racing/RaceProgress.cs",
     "Assets/Scripts/World/ProceduralCityBlock.cs",
     "Assets/Scripts/Progression/PlayerProgress.cs",
+    "Assets/Scripts/Progression/CarGarageManager.cs",
+    "Assets/Scripts/Progression/MissionProgressTracker.cs",
+    "Assets/Scripts/World/TrafficWaypointAI.cs",
+    "Assets/Scripts/Ads/AdMobSetup.cs",
+    "Assets/Scripts/Ads/AdMobIntegrationGate.cs",
     "Assets/Editor/StreetKingsDemoSceneBuilder.cs",
 ]
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
@@ -47,6 +52,19 @@ for token in ("completionReward", "CompleteRace(", "ElapsedMilliseconds", "onRac
 
 if 'SetObject(progressData, "playerProgress", savedProgress)' not in builder:
     raise SystemExit("Demo scene does not connect race completion to offline player progress")
+
+ads = (ROOT / "Assets/Scripts/Ads/AdMobIntegrationGate.cs").read_text(encoding="utf-8")
+if "RequestBanner" not in ads or "RequestInterstitial" not in ads or "RequestRewarded" not in ads:
+    raise SystemExit("AdMob integration gate is missing an ad format entry point")
+
+garage = (ROOT / "Assets/Scripts/Progression/CarGarageManager.cs").read_text(encoding="utf-8")
+for token in ("TryBuy(", "SelectCar(", "IsOwned("):
+    if token not in garage:
+        raise SystemExit("Garage system is missing required method: " + token)
+
+missions = (ROOT / "Assets/Scripts/Progression/MissionProgressTracker.cs").read_text(encoding="utf-8")
+if "AddProgress(" not in missions or "GrantCash(" not in missions:
+    raise SystemExit("Mission progression or reward integration is missing")
 
 # Catch common accidental truncation in checked-in C# source. This is not a C# compiler.
 for path in REQUIRED:
