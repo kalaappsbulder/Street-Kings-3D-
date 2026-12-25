@@ -47,7 +47,8 @@ namespace StreetKings3D
             Color previousGuiColor = GUI.color;
             GUI.color = new Color(0.035f, 0.055f, 0.085f, 0.82f);
             // Keep the HUD below the top-anchored AdMob banner on phones.
-            float topInset = Application.isMobilePlatform ? 64f * scale : 14f * scale;
+            float densityScale = Screen.dpi > 0f ? Screen.dpi / 160f : 1f;
+            float topInset = Application.isMobilePlatform ? 64f * densityScale : 14f * scale;
             GUI.Box(new Rect(14f * scale, topInset, width, height), GUIContent.none, panelStyle);
             GUI.color = previousGuiColor;
 
