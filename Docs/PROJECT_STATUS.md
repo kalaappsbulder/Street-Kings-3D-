@@ -32,7 +32,7 @@ Last updated: 2026-12-25
 - Production car models, upgrades, deeper economy balancing and garage polish; current garage uses three generated greybox car prefabs.
 - Online multiplayer service, matchmaking, authoritative server and anti-cheat.
 - AdMob consent/privacy flow, test-device registration and in-Editor/physical Android ad callback verification remain outstanding. The scene must be regenerated in Unity to apply the new rewarded HUD wiring; the gate and race-completion subscription are found at runtime.
-- Unity Editor cloud compilation/EditMode validation is prepared as a manual GameCI workflow but still requires the owner's Unity license secrets; Android device testing and signed Android APK/AAB release artifacts remain outstanding.
+- Manual GameCI Unity Editor validation workflow is committed; it can import and compile the Unity project and run EditMode tests without building an APK/AAB, but it requires Unity Personal license file and Unity account secrets created by the owner. Android device testing and signed Android APK/AAB release artifacts remain outstanding.
 
 ## How to create the demo scene
 
