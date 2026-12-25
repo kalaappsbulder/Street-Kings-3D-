@@ -27,6 +27,7 @@ REQUIRED = [
     "Assets/Scripts/Ads/AdMobIntegrationGate.cs",
     "Assets/Editor/StreetKingsDemoSceneBuilder.cs",
     "Assets/Editor/StreetKingsAndroidReleaseSetup.cs",
+    "Assets/Editor/StreetKingsDemoSceneValidator.cs",
 ]
 missing = [path for path in REQUIRED if not (ROOT / path).is_file()]
 if missing:
@@ -88,6 +89,12 @@ if "StartGame()" not in menu or "AudioListener.volume" not in menu:
 pause = (ROOT / "Assets/Scripts/UI/PauseMenuController.cs").read_text(encoding="utf-8")
 if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new GameObject("Main Menu")' not in builder:
     raise SystemExit("Pause menu is missing pause or race restart support")
+
+scene_validator = (ROOT / "Assets/Editor/StreetKingsDemoSceneValidator.cs").read_text(encoding="utf-8")
+for token in ("Street Kings/Validate Demo Scene", "OpenSceneMode.Additive", "ArcadeCarController",
+              "RaceCheckpoint", "CarGarageManager", "TrafficWaypointAI", "EditorBuildSettings.scenes"):
+    if token not in scene_validator:
+        raise SystemExit("Demo scene validator is missing required check: " + token)
 
 android_setup = (ROOT / "Assets/Editor/StreetKingsAndroidReleaseSetup.cs").read_text(encoding="utf-8")
 for token in ("Configure Android Release Settings", "Validate Android Release Settings",
@@ -154,4 +161,4 @@ for path in REQUIRED:
         if "\\\\nusing " in source:
             raise SystemExit("Escaped newline found in C# using directives: " + path)
 
-print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, race rewards and demo scene builder.")
+print(f"Repository checks passed: {len(REQUIRED)} required files, Unity version, package JSON, race rewards, demo scene builder, scene validator and Android release preflight.")
