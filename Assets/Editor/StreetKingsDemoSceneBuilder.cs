@@ -57,7 +57,7 @@ public static class StreetKingsDemoSceneBuilder
 
     private static void CreateGroundAndRoads()
     {
-        CreateCube("Ground", new Vector3(0f, -0.6f, 20f), new Vector3(100f, 1f, 100f),
+        CreateCube("Ground", new Vector3(0f, -0.6f, 20f), new Vector3(260f, 1f, 240f),
             new Color(0.18f, 0.42f, 0.2f));
         CreateCube("Race Road", new Vector3(0f, -0.05f, 20f), new Vector3(12f, 0.1f, 85f),
             new Color(0.12f, 0.12f, 0.13f));
@@ -160,6 +160,17 @@ public static class StreetKingsDemoSceneBuilder
         RaceProgress progress = new GameObject("Race Progress").AddComponent<RaceProgress>();
         SerializedObject progressData = new SerializedObject(progress);
         SetObject(progressData, "playerProgress", savedProgress);
+        MissionProgressTracker missions = new GameObject("Mission Progress").AddComponent<MissionProgressTracker>();
+        SerializedObject missionData = new SerializedObject(missions);
+        SerializedProperty missionArray = missionData.FindProperty("missions");
+        missionArray.arraySize = 1;
+        SerializedProperty firstMission = missionArray.GetArrayElementAtIndex(0);
+        firstMission.FindPropertyRelative("missionId").stringValue = "first-race";
+        firstMission.FindPropertyRelative("title").stringValue = "Complete your first race";
+        firstMission.FindPropertyRelative("target").intValue = 1;
+        firstMission.FindPropertyRelative("cashReward").intValue = 100;
+        missionData.ApplyModifiedPropertiesWithoutUndo();
+        SetObject(progressData, "missionTracker", missions);
         progressData.FindProperty("totalCheckpoints").intValue = 3;
         progressData.FindProperty("completionReward").intValue = 250;
         progressData.ApplyModifiedPropertiesWithoutUndo();
@@ -184,6 +195,7 @@ public static class StreetKingsDemoSceneBuilder
     private static void CreateCityPlaceholder()
     {
         GameObject city = new GameObject("Placeholder City");
+        city.transform.position = new Vector3(95f, 0f, 0f);
         ProceduralCityBlock generator = city.AddComponent<ProceduralCityBlock>();
         generator.Generate();
     }
