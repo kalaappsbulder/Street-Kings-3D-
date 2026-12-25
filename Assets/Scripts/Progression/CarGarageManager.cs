@@ -40,6 +40,14 @@ namespace StreetKings3D
             activeCar = GameObject.FindGameObjectWithTag("Player");
         }
 
+        private void Start()
+        {
+            // Restore the previously selected owned car when a new session starts.
+            int savedIndex = SelectedCarIndex;
+            if (savedIndex > 0 && IsOwned(savedIndex) && cars[savedIndex].carPrefab != null)
+                SelectCar(savedIndex);
+        }
+
         public bool IsOwned(int index)
         {
             if (!ValidIndex(index)) return false;
