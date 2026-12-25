@@ -156,7 +156,14 @@ public static class StreetKingsDemoSceneBuilder
 
     private static void CreateRaceRoute(GameObject car)
     {
+        PlayerProgress savedProgress = new GameObject("Player Progress").AddComponent<PlayerProgress>();
         RaceProgress progress = new GameObject("Race Progress").AddComponent<RaceProgress>();
+        SerializedObject progressData = new SerializedObject(progress);
+        SetObject(progressData, "playerProgress", savedProgress);
+        progressData.FindProperty("totalCheckpoints").intValue = 3;
+        progressData.FindProperty("completionReward").intValue = 250;
+        progressData.ApplyModifiedPropertiesWithoutUndo();
+
         for (int i = 0; i < 3; i++)
         {
             GameObject gate = new GameObject("Checkpoint " + (i + 1));
@@ -172,9 +179,6 @@ public static class StreetKingsDemoSceneBuilder
             CreateCube("Checkpoint Marker", gate.transform.position + Vector3.up * 2f,
                 new Vector3(11f, 0.12f, 0.2f), new Color(0.1f, 0.8f, 1f));
         }
-        SerializedObject raceData = new SerializedObject(progress);
-        raceData.FindProperty("totalCheckpoints").intValue = 3;
-        raceData.ApplyModifiedPropertiesWithoutUndo();
     }
 
     private static void CreateCityPlaceholder()
