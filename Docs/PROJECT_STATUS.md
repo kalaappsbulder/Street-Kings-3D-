@@ -16,9 +16,9 @@ Last updated: 2026-12-25
 - Basic selectable car body paint colors.
 - Offline garage data layer for car ownership, cash purchases and prefab-based selection (requires car prefabs and UI wiring).
 - Offline mission progress tracker with configurable objectives and one-time cash rewards; the demo race grants the configured first-race mission on completion.
-- Waypoint-following traffic vehicle AI component (requires traffic prefabs and waypoint setup).
+- Waypoint-following traffic AI configured by the generated demo scene with two primitive traffic cars on opposite waypoint routes.
 - AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
-- Unity Editor menu tool at **Street Kings > Build Demo Scene** that generates a primitive-based demo scene, player car with WheelColliders, follow camera, checkpoint route, placeholder city and on-screen touch buttons; it also adds the generated scene to Build Settings.
+- Unity Editor menu tool at **Street Kings > Build Demo Scene** that generates a primitive-based demo scene, player car with WheelColliders, follow camera, checkpoint route, placeholder city, on-screen touch buttons and two waypoint-driven traffic cars; it also adds the generated scene to Build Settings.
 - GitHub Actions repository structure and JSON validation workflow.
 
 ## Not yet implemented or verified
@@ -39,7 +39,7 @@ Last updated: 2026-12-25
 4. Open Assets/Scenes/StreetKingsDemo.unity if it is not already open.
 5. Press Play. Use keyboard WASD/arrow controls in the Editor. On a touch device, use the four on-screen buttons.
 6. Check Console for errors and test the checkpoint route.
-7. Configure car prefabs in CarGarageManager, mission definitions in MissionProgressTracker, and waypoint paths on traffic prefabs before those systems appear in gameplay.
+7. Configure production car prefabs and a garage screen in CarGarageManager, assign paint renderers, and author additional mission/traffic routes before expanding gameplay.
 8. Do not enable ad requests until the Google Mobile Ads Unity plugin, consent flow, and owner-provided IDs are installed and reviewed.
 
 The generated content is a greybox prototype, not finished production art. If Unity reports a compile or runtime issue, fix it before building Android.
