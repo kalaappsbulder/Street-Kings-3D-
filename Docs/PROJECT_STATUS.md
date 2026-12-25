@@ -5,7 +5,7 @@ Last updated: 2026-12-25
 ## Implemented in repository
 
 - Unity 2022.3.62f1 project/package scaffold.
-- Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs, low-speed reverse on the brake control, and missing-wheel diagnostics.
+- Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs, low-speed reverse on the brake control and S/down key, and missing-wheel diagnostics.
 - Touch hold input state for steering, throttle and brake.
 - Runtime demo HUD showing speed, saved cash, checkpoint/race-complete status and elapsed race time.
 - Title overlay with Start Race, saved master volume and Quit; pause overlay with Resume and Restart Race.
