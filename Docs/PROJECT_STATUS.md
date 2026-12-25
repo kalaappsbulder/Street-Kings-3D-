@@ -5,7 +5,7 @@ Last updated: 2026-12-25
 ## Implemented in repository
 
 - Unity 2022.3.62f1 project/package scaffold.
-- Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs and missing-wheel diagnostics.
+- Basic WheelCollider rear-wheel-drive controller with clamped mobile/keyboard inputs, low-speed reverse on the brake control, and missing-wheel diagnostics.
 - Touch hold input state for steering, throttle and brake.
 - Runtime demo HUD showing speed, saved cash, checkpoint/race-complete status and elapsed race time.
 - Title overlay with Start Race, saved master volume and Quit; pause overlay with Resume and Restart Race.
@@ -14,7 +14,7 @@ Last updated: 2026-12-25
 - Runtime placeholder city block generator.
 - Local offline cash/race-count/best-time save with invalid-value repair and overflow guards.
 - Basic selectable car body paint colors.
-- Offline garage UI with cash balance, car purchase and selection; the demo scene generator creates three primitive car prefabs and paint materials, and swaps the active player car/camera target.
+- Offline garage UI with cash balance, car purchase and selection; the demo scene generator creates three primitive car prefabs and paint materials, swaps the active player car/camera target, and restores the saved selected car on the next session.
 - Offline mission progress tracker with configurable objectives and one-time cash rewards; the demo race grants the configured first-race mission on completion.
 - Waypoint-following traffic AI configured by the generated demo scene with two primitive traffic cars on opposite waypoint routes.
 - AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
