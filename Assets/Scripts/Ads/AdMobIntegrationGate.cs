@@ -107,7 +107,7 @@ namespace StreetKings3D
         {
             if (!IsSdkInitialized) return;
             DestroyBanner();
-            bannerView = new BannerView(BannerUnitId, AdSize.Banner, AdPosition.Bottom);
+            bannerView = new BannerView(BannerUnitId, AdSize.Banner, AdPosition.Top);
             bannerView.OnBannerAdLoaded += () => Debug.Log("AdMob banner loaded.", this);
             bannerView.OnBannerAdLoadFailed += error => Debug.LogWarning("AdMob banner failed: " + error, this);
             bannerView.LoadAd(new AdRequest());
