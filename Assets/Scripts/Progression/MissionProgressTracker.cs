@@ -43,7 +43,7 @@ namespace StreetKings3D
             PlayerPrefs.SetInt(Prefix + missions[index].missionId, next);
             if (next >= Mathf.Max(1, missions[index].target))
             {
-                if (playerProgress != null) playerProgress.CompleteRace(missions[index].cashReward, 0);
+                if (playerProgress != null) playerProgress.GrantCash(missions[index].cashReward);
                 onMissionCompleted?.Invoke();
             }
             PlayerPrefs.Save();
