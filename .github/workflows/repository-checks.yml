@@ -1,0 +1,22 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  structure-and-json:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify Unity project scaffold
+        shell: bash
+        run: |
+          test -f ProjectSettings/ProjectVersion.txt
+          test -f Packages/manifest.json
+          test -f Assets/Scripts/Vehicle/ArcadeCarController.cs
+          test -f Assets/Scripts/Vehicle/MobileDriveInput.cs
+      - name: Validate package manifest JSON
+        run: python3 -m json.tool Packages/manifest.json > /dev/null
