@@ -3,8 +3,7 @@ using UnityEngine;
 namespace StreetKings3D
 {
     /// <summary>
-    /// AdMob integration checkpoint. Contains the AdMob IDs supplied by the project owner. Install and configure the official SDK before serving ads.
-    /// No Google Mobile Ads SDK is bundled yet, so this file intentionally has no SDK dependency.
+    /// Contains the AdMob IDs supplied by the project owner. The official Google Mobile Ads Unity SDK is declared through the Unity Package Manager manifest.
     /// </summary>
     [CreateAssetMenu(fileName = "AdMobSetup", menuName = "Street Kings/AdMob Setup")]
     public sealed class AdMobSetup : ScriptableObject
