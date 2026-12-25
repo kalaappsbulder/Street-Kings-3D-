@@ -64,4 +64,5 @@ Do not mark the project complete until the Unity project opens without errors, t
 - AdMobIntegrationGate now initializes the official SDK on Android after a configured AdMobSetup asset is assigned.
 - Demo scene generation now creates Assets/Settings/AdMobSetup.asset and wires the SDK gate; the scene validator checks the setup asset and IDs.
 - The owner-provided Android App ID still must be entered in Assets > Google Mobile Ads > Settings inside Unity. Package resolution, Unity compilation and scene validation have not yet been run in this environment.
-- Banner, interstitial and rewarded loading/showing, consent/privacy, and test-ad/device verification remain for their dedicated steps. Ads are not confirmed live.
+- The gate now implements a top-anchored banner, an interstitial opportunity after every third completed race, and a rewarded HUD action that grants the configured cash only from the SDK reward callback. Google test ad units are enabled by default; production IDs are stored in AdMobSetup and are not selected by default.
+- Consent/privacy, Unity package resolution and C# compilation, generated-scene validation, test-ad callback verification and physical Android testing remain outstanding. Ads are not confirmed live.
