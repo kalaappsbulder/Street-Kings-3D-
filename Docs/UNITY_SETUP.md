@@ -54,6 +54,18 @@ Complete these Unity Editor steps after opening the project:
 9. Consent/privacy, Unity compilation, test-ad callback verification and physical Android testing remain release blockers. Ads are not confirmed live.
 10. A manual GitHub Actions workflow named **Unity Editor validation (no APK build)** is available at Actions. It runs GameCI's Unity EditMode test runner (including project import and script compilation) only when the `UNITY_LICENSE`, `UNITY_EMAIL` and `UNITY_PASSWORD` repository Actions secrets are configured. It does not build an APK/AAB. Never share Unity credentials in chat or commit them.
 
+### Enable the cloud Unity Editor check
+
+This check is separate from the repository-only Python validator and does not build or upload an APK/AAB.
+
+1. On a computer with Unity Hub, sign in to the Unity account and activate a Unity Personal license from **Unity Hub > Preferences > Licenses > Add > Get a free personal license**.
+2. Copy the generated Unity license file contents (the `.ulf` file) into a GitHub Actions repository secret named `UNITY_LICENSE`.
+3. In the repository's **Settings > Secrets and variables > Actions**, add `UNITY_EMAIL` and `UNITY_PASSWORD` as separate secrets. Do not put credentials in files, commits, issues or chat.
+4. Open **Actions > Unity Editor validation (no APK build) > Run workflow**. The job uses Unity 2022.3.62f1 and GameCI to import the project, compile scripts and run EditMode tests. It does not run an Android player build.
+5. Review the Unity test artifacts and logs. A successful Editor check still does not replace physical Android/ad testing.
+
+If no computer with Unity Hub is available, the Unity Personal `.ulf` activation file cannot currently be generated from this Termux-only environment. The cloud workflow is prepared, but its license prerequisite remains a real blocker. Never send the Unity account password or license file to the assistant.
+
 Never commit private publisher credentials.
 
 ## iOS future phase
