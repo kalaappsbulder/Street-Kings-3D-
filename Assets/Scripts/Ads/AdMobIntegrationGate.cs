@@ -1,5 +1,6 @@
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
+using GoogleMobileAds.Ump.Api;
 using UnityEngine;
 
 namespace StreetKings3D
@@ -20,6 +21,7 @@ namespace StreetKings3D
         [Min(1)] [SerializeField] private int rewardedCashAmount = 100;
 
         private bool initializationStarted;
+        private bool consentFlowStarted;
         private int completedRacesSinceInterstitial;
         private PlayerProgress playerProgress;
         private RaceProgress raceProgress;
@@ -33,6 +35,8 @@ namespace StreetKings3D
         public bool IsConfigured => setup != null && setup.HasAndroidIds;
         public bool IsSdkInitialized { get; private set; }
         public int RewardedCashAmount => Mathf.Max(1, rewardedCashAmount);
+        public bool IsPrivacyOptionsRequired =>
+            ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
         public bool IsRewardedAdReady
         {
             get
@@ -68,13 +72,83 @@ namespace StreetKings3D
             }
 
 #if UNITY_ANDROID
-            InitializeGoogleMobileAds();
+            BeginConsentFlow();
 #elif UNITY_IOS
             Debug.LogWarning("iOS AdMob App ID is not configured yet; Android integration is the current target.", this);
 #endif
         }
 
 #if UNITY_ANDROID
+        private void BeginConsentFlow()
+        {
+            if (consentFlowStarted) return;
+            consentFlowStarted = true;
+            ConsentRequestParameters requestParameters = new ConsentRequestParameters();
+            ConsentInformation.Update(requestParameters, OnConsentInfoUpdated);
+        }
+
+        private void OnConsentInfoUpdated(FormError formError)
+        {
+            MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            {
+                if (formError != null)
+                {
+                    Debug.LogWarning("AdMob consent information update failed: " + formError.Message, this);
+                    // A previously valid consent state may still permit requests while offline.
+                    if (ConsentInformation.CanRequestAds()) InitializeGoogleMobileAds();
+                    return;
+                }
+
+                ConsentForm.LoadAndShowConsentFormIfRequired(OnConsentFormDismissed);
+            });
+        }
+
+        private void OnConsentFormDismissed(FormError formError)
+        {
+            MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            {
+                if (formError != null)
+                    Debug.LogWarning("AdMob consent form could not be completed: " + formError.Message, this);
+
+                if (ConsentInformation.CanRequestAds())
+                    InitializeGoogleMobileAds();
+                else
+                    Debug.LogWarning("AdMob requests are disabled because consent is not available.", this);
+            });
+        }
+
+        public void ShowPrivacyOptions()
+        {
+            if (!IsPrivacyOptionsRequired) return;
+            ConsentForm.ShowPrivacyOptionsForm((FormError formError) =>
+            {
+                MobileAdsEventExecutor.ExecuteInUpdate(() =>
+                {
+                    if (formError != null)
+                        Debug.LogWarning("AdMob privacy options form failed: " + formError.Message, this);
+
+                    if (!ConsentInformation.CanRequestAds())
+                    {
+                        DestroyBanner();
+                        DestroyInterstitial();
+                        DestroyRewarded();
+                        return;
+                    }
+
+                    if (IsSdkInitialized)
+                    {
+                        RequestBanner();
+                        RequestInterstitial();
+                        RequestRewarded();
+                    }
+                    else
+                    {
+                        InitializeGoogleMobileAds();
+                    }
+                });
+            });
+        }
+
         private void InitializeGoogleMobileAds()
         {
             if (initializationStarted) return;
