@@ -103,6 +103,8 @@ if "Restore the previously selected owned car" not in garage or "SelectCar(saved
     raise SystemExit("Garage does not restore the previously selected car on startup")
 if "HasDrivablePrefab(" not in garage or "ArcadeCarController" not in garage or "Rigidbody" not in garage:
     raise SystemExit("Garage does not reject prefabs without required driving components")
+if "public bool ApplyPaint(int index)" not in garage or "GetActivePaintCustomization()" not in garage:
+    raise SystemExit("Garage does not expose active car paint customization")
 if "pauseMenu.SetPlayerBody(replacementBody)" not in garage or "public void SetPlayerBody(" not in pause:
     raise SystemExit("Garage car swaps do not refresh the pause/restart player reference")
 
@@ -120,6 +122,8 @@ for token in ("TryBuy(", "SelectCar(", "GARAGE", "AVAILABLE CASH"):
         raise SystemExit("Garage UI is missing required interaction: " + token)
 if "FindObjectOfType<PlayerProgress>()" not in garage_ui or "private PlayerProgress playerProgress;" not in garage_ui:
     raise SystemExit("Garage UI does not cache the player progress reference")
+if '"PAINT -"' not in garage_ui or '"PAINT +"' not in garage_ui or "garage.ApplyPaint(" not in garage_ui:
+    raise SystemExit("Garage UI is missing its car paint selection controls")
 
 if "missionTracker.AddProgress(firstRaceMissionIndex)" not in race:
     raise SystemExit("Race completion is not connected to mission progression")
