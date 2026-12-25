@@ -32,6 +32,7 @@ public static class StreetKingsDemoSceneBuilder
         CreateCityPlaceholder();
 
         CreateHud(input);
+        new GameObject("Race HUD").AddComponent<RaceHud>();
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, ScenePath);
 
