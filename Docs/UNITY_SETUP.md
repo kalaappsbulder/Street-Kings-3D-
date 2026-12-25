@@ -40,13 +40,15 @@ The generated scene uses primitive placeholder art. It is a functional greybox t
 
 ## AdMob handoff
 
-The repository now contains the owner-provided Android App ID and Banner, Interstitial and Rewarded ad unit IDs as defaults in `AdMobSetup.cs`. These IDs are configured in source, but ads are NOT live yet: the Google Mobile Ads Unity SDK is not included, no scene asset is wired to the gate, and the request gate is still a placeholder. Before activation:
-1. Import the official Google Mobile Ads Unity plugin at a Unity 2022.3-compatible version, following Google's current Unity setup guide.
-2. Create an `AdMobSetup` asset via **Assets > Create > Street Kings > AdMob Setup**; confirm all four prefilled IDs, then assign it to the `AdMobIntegrationGate` component in the demo scene.
-3. Add the Android App ID to the SDK's required Android manifest/application configuration as specified by the installed plugin version.
-4. Replace the placeholder request gate with SDK initialization, banner/interstitial/rewarded load/show callbacks, failure handling and rewarded-earned callback logic.
-5. Implement and review the consent/privacy flow, then test with Google's test ad units before production IDs.
-6. Verify placement, frequency, rewarded-callback handling and store/privacy disclosures.
+The repository now declares the official Google Mobile Ads Unity plugin **11.8.0** through the OpenUPM scoped registry. This plugin release declares Unity 2022.3 compatibility. The AdMob gate calls `MobileAds.Initialize()` on Android after it receives a configured setup asset. The demo-scene builder creates `Assets/Settings/AdMobSetup.asset` and wires the gate automatically. The owner-provided Android App ID and three ad unit IDs are prefilled in `AdMobSetup.cs`.
+
+Complete these Unity Editor steps after opening the project:
+1. Allow Unity Package Manager to resolve `com.google.ads.mobile` 11.8.0 and its External Dependency Manager dependency. Resolve any package/import errors before continuing.
+2. Run **Street Kings > Build Demo Scene**. This creates the AdMob setup asset and assigns it to the scene's AdMob integration gate.
+3. Open **Assets > Google Mobile Ads > Settings** and enter the Android App ID from `Assets/Settings/AdMobSetup.asset` (the same owner-provided App ID). Save the SDK settings.
+4. Run **Street Kings > Validate Demo Scene** and confirm the AdMob setup check passes.
+5. Run **Street Kings > Configure Android Release Settings** and **Validate Android Release Settings**. Google Mobile Ads 11.8.0 requires Android API level 24 or higher; the release helper now selects API 24.
+6. Banner, Interstitial and Rewarded load/show handling, consent/privacy and test-ad verification are separate subsequent steps. Production ads must not be used for development testing.
 
 Never commit private publisher credentials.
 
