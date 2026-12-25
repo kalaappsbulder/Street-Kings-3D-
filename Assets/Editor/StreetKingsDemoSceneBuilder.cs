@@ -31,6 +31,7 @@ public static class StreetKingsDemoSceneBuilder
         CreateRaceRoute(car);
         CreateCityPlaceholder();
         CreateTraffic();
+        CreateGarage(car);
 
         CreateHud(input);
         new GameObject("Race HUD").AddComponent<RaceHud>();
@@ -120,6 +121,14 @@ public static class StreetKingsDemoSceneBuilder
             element.FindPropertyRelative("mesh").objectReferenceValue = meshes[i];
         }
         visualData.ApplyModifiedPropertiesWithoutUndo();
+
+        Renderer bodyRenderer = car.transform.Find("Car Body").GetComponent<Renderer>();
+        CarPaintCustomization paint = car.AddComponent<CarPaintCustomization>();
+        SerializedObject paintData = new SerializedObject(paint);
+        SerializedProperty bodyRenderers = paintData.FindProperty("bodyRenderers");
+        bodyRenderers.arraySize = 1;
+        bodyRenderers.GetArrayElementAtIndex(0).objectReferenceValue = bodyRenderer;
+        paintData.ApplyModifiedPropertiesWithoutUndo();
         return car;
     }
 
@@ -245,6 +254,68 @@ public static class StreetKingsDemoSceneBuilder
         data.FindProperty("cruiseSpeed").floatValue = speed;
         data.FindProperty("reachDistance").floatValue = 4f;
         data.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+
+    private static void CreateGarage(GameObject starterCar)
+    {
+        if (!AssetDatabase.IsValidFolder("Assets/Prefabs"))
+            AssetDatabase.CreateFolder("Assets", "Prefabs");
+
+        string[] ids = { "starter", "street", "sport" };
+        int[] prices = { 0, 500, 1200 };
+        Color[] paints =
+        {
+            new Color(0.8f, 0.08f, 0.06f),
+            new Color(0.08f, 0.35f, 0.85f),
+            new Color(0.12f, 0.12f, 0.14f)
+        };
+        GameObject[] prefabs = new GameObject[ids.Length];
+
+        for (int i = 0; i < ids.Length; i++)
+        {
+            GameObject source = starterCar;
+            GameObject temporary = null;
+            if (i > 0)
+            {
+                temporary = Object.Instantiate(starterCar);
+                temporary.name = ids[i] + " Car";
+                temporary.tag = "Untagged";
+                Renderer body = temporary.transform.Find("Car Body").GetComponent<Renderer>();
+                body.sharedMaterial = MakeMaterial(paints[i]);
+                source = temporary;
+            }
+
+            prefabs[i] = PrefabUtility.SaveAsPrefabAsset(source,
+                "Assets/Prefabs/" + ids[i] + "_car.prefab");
+            if (temporary != null) Object.DestroyImmediate(temporary);
+        }
+
+        Transform spawn = new GameObject("Garage Spawn Point").transform;
+        spawn.position = starterCar.transform.position;
+        spawn.rotation = starterCar.transform.rotation;
+
+        PlayerProgress progress = Object.FindObjectOfType<PlayerProgress>();
+        CarGarageManager garage = new GameObject("Car Garage").AddComponent<CarGarageManager>();
+        SerializedObject garageData = new SerializedObject(garage);
+        SetObject(garageData, "playerProgress", progress);
+        SetObject(garageData, "spawnPoint", spawn);
+        SerializedProperty cars = garageData.FindProperty("cars");
+        cars.arraySize = ids.Length;
+        for (int i = 0; i < ids.Length; i++)
+        {
+            SerializedProperty entry = cars.GetArrayElementAtIndex(i);
+            entry.FindPropertyRelative("carId").stringValue = ids[i];
+            entry.FindPropertyRelative("carPrefab").objectReferenceValue = prefabs[i];
+            entry.FindPropertyRelative("unlockPrice").intValue = prices[i];
+        }
+        garageData.ApplyModifiedPropertiesWithoutUndo();
+
+        GarageMenuController menu = new GameObject("Garage Menu").AddComponent<GarageMenuController>();
+        SerializedObject menuData = new SerializedObject(menu);
+        SetObject(menuData, "garage", garage);
+        menuData.ApplyModifiedPropertiesWithoutUndo();
+        AssetDatabase.SaveAssets();
     }
 
     private static void CreateHud(MobileDriveInput input)
