@@ -92,7 +92,7 @@ if "RestartRace()" not in pause or "Time.timeScale = 0f" not in pause or 'new Ga
 
 scene_validator = (ROOT / "Assets/Editor/StreetKingsDemoSceneValidator.cs").read_text(encoding="utf-8")
 for token in ("Street Kings/Validate Demo Scene", "OpenSceneMode.Additive", "ArcadeCarController",
-              "RaceCheckpoint", "CarGarageManager", "TrafficWaypointAI", "EditorBuildSettings.scenes"):
+              "RaceCheckpoint", "CarGarageManager", "TrafficWaypointAI", "EditorBuildSettings.scenes", "CompareTag(\"Player\")", "CarPaintCustomization"):
     if token not in scene_validator:
         raise SystemExit("Demo scene validator is missing required check: " + token)
 
