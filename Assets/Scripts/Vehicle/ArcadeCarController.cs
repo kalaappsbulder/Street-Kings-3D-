@@ -48,8 +48,9 @@ public sealed class ArcadeCarController : MonoBehaviour
         }
 
         float steer = mobileInput != null ? mobileInput.Steering : Input.GetAxis("Horizontal");
-        float throttle = mobileInput != null ? mobileInput.Throttle : Mathf.Clamp01(Input.GetAxis("Vertical"));
-        float brake = mobileInput != null ? mobileInput.Brake : 0f;
+        float verticalInput = mobileInput != null ? mobileInput.Throttle : Input.GetAxis("Vertical");
+        float throttle = Mathf.Clamp01(verticalInput);
+        float brake = mobileInput != null ? mobileInput.Brake : Mathf.Clamp01(-verticalInput);
 
         steer = Mathf.Clamp(steer, -1f, 1f);
         throttle = Mathf.Clamp01(throttle);
