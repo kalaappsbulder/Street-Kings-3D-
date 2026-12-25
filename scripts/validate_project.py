@@ -50,7 +50,7 @@ if "Street Kings/Build Demo Scene" not in builder or "StreetKingsDemo.unity" not
     raise SystemExit("Demo scene builder is missing its menu command or scene path")
 
 race = (ROOT / "Assets/Scripts/Racing/RaceProgress.cs").read_text(encoding="utf-8")
-for token in ("completionReward", "CompleteRace(", "ElapsedMilliseconds", "onRaceCompleted"):
+for token in ("completionReward", "CompleteRace(", "ElapsedMilliseconds", "onRaceCompleted", "finalElapsedMilliseconds"):
     if token not in race:
         raise SystemExit("Race progression is missing required feature: " + token)
 
