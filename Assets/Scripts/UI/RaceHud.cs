@@ -1,0 +1,63 @@
+using UnityEngine;
+
+namespace StreetKings3D
+{
+    /// <summary>Lightweight runtime race HUD for the greybox demo.</summary>
+    public sealed class RaceHud : MonoBehaviour
+    {
+        [SerializeField] private Rigidbody playerBody;
+        [SerializeField] private RaceProgress raceProgress;
+        [SerializeField] private PlayerProgress playerProgress;
+
+        private GUIStyle panelStyle;
+        private GUIStyle labelStyle;
+
+        private void Awake()
+        {
+            if (playerBody == null)
+            {
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player != null) playerBody = player.GetComponent<Rigidbody>();
+            }
+            if (raceProgress == null) raceProgress = FindObjectOfType<RaceProgress>();
+            if (playerProgress == null) playerProgress = FindObjectOfType<PlayerProgress>();
+        }
+
+        private void OnGUI()
+        {
+            EnsureStyles();
+            float scale = Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f);
+            float width = 250f * scale;
+            float height = 112f * scale;
+            GUI.Box(new Rect(14f * scale, 14f * scale, width, height), GUIContent.none, panelStyle);
+
+            float speed = playerBody != null ? playerBody.velocity.magnitude * 3.6f : 0f;
+            int cash = playerProgress != null && playerProgress.Data != null
+                ? playerProgress.Data.cash : 0;
+            string raceText = raceProgress == null ? "Race: ready" :
+                raceProgress.IsCompleted ? "RACE COMPLETE" :
+                "Checkpoint " + Mathf.Min(raceProgress.NextCheckpoint + 1, raceProgress.TotalCheckpoints) +
+                "/" + raceProgress.TotalCheckpoints;
+
+            GUI.Label(new Rect(28f * scale, 22f * scale, width - 24f * scale, 25f * scale),
+                "SPEED  " + Mathf.RoundToInt(speed) + " km/h", labelStyle);
+            GUI.Label(new Rect(28f * scale, 50f * scale, width - 24f * scale, 25f * scale),
+                "CASH  $" + cash, labelStyle);
+            GUI.Label(new Rect(28f * scale, 78f * scale, width - 24f * scale, 25f * scale),
+                raceText, labelStyle);
+        }
+
+        private void EnsureStyles()
+        {
+            if (panelStyle != null) return;
+            panelStyle = new GUIStyle(GUI.skin.box);
+            panelStyle.normal.background = Texture2D.whiteTexture;
+            panelStyle.normal.textColor = Color.white;
+            panelStyle.padding = new RectOffset(8, 8, 8, 8);
+            labelStyle = new GUIStyle(GUI.skin.label);
+            labelStyle.fontSize = Mathf.RoundToInt(18f * Mathf.Clamp(Screen.width / 900f, 0.75f, 1.4f));
+            labelStyle.fontStyle = FontStyle.Bold;
+            labelStyle.normal.textColor = Color.white;
+        }
+    }
+}
