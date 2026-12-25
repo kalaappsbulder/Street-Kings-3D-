@@ -62,7 +62,8 @@ This check is separate from the repository-only Python validator and does not bu
 2. Copy the generated Unity license file contents (the `.ulf` file) into a GitHub Actions repository secret named `UNITY_LICENSE`.
 3. In the repository's **Settings > Secrets and variables > Actions**, add `UNITY_EMAIL` and `UNITY_PASSWORD` as separate secrets. Do not put credentials in files, commits, issues or chat.
 4. Open **Actions > Unity Editor validation (no APK build) > Run workflow**. The job uses Unity 2022.3.62f1 and GameCI to import the project, compile scripts and run EditMode tests. It does not run an Android player build.
-5. Review the Unity test artifacts and logs. A successful Editor check still does not replace physical Android/ad testing.
+5. After adding the secrets, push a new commit to `fix/gameplay-audit-step2` to trigger the push-based cloud check. The manual Run workflow option is available once the workflow exists on the repository's default branch.
+6. Review the Unity test artifacts and logs. A successful Editor check still does not replace physical Android/ad testing.
 
 If no computer with Unity Hub is available, the Unity Personal `.ulf` activation file cannot currently be generated from this Termux-only environment. The cloud workflow is prepared, but its license prerequisite remains a real blocker. Never send the Unity account password or license file to the assistant.
 
