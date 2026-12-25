@@ -20,6 +20,7 @@ Last updated: 2026-12-25
 - Waypoint-following traffic AI configured by the generated demo scene with two primitive traffic cars on opposite waypoint routes; null/missing waypoint references are skipped safely.
 - AdMob setup asset and integration gate with banner/interstitial/rewarded entry points; real Google Mobile Ads SDK and owner IDs are intentionally not installed/configured yet.
 - Unity Editor menu tool at **Street Kings > Build Demo Scene** that generates a primitive-based demo scene, player car with WheelColliders, follow camera, checkpoint route, placeholder city, on-screen touch buttons and two waypoint-driven traffic cars; it also adds the generated scene to Build Settings.
+- Android release settings helper at **Street Kings > Configure Android Release Settings** and **Street Kings > Validate Android Release Settings**. It configures landscape, IL2CPP, ARM64 and baseline API settings, and validates Player Settings without building an APK/AAB.
 - GitHub Actions repository structure and JSON validation workflow, including checks for reverse-input integration, safe traffic waypoint handling, unique mission IDs, and garage prefab/restart synchronization safeguards.
 
 ## Not yet implemented or verified
