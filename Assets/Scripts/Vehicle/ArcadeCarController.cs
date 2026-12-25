@@ -23,25 +23,40 @@ public sealed class ArcadeCarController : MonoBehaviour
 
     private Rigidbody body;
     private MobileDriveInput mobileInput;
+    private bool missingWheelWarningShown;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
         mobileInput = FindObjectOfType<MobileDriveInput>();
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+
         if (centerOfMass != null)
             body.centerOfMass = transform.InverseTransformPoint(centerOfMass.position);
     }
 
     private void FixedUpdate()
     {
-        if (!WheelsAssigned()) return;
+        if (!WheelsAssigned())
+        {
+            if (!missingWheelWarningShown)
+            {
+                Debug.LogError("ArcadeCarController: assign all four WheelColliders in the Inspector.", this);
+                missingWheelWarningShown = true;
+            }
+            return;
+        }
 
         float steer = mobileInput != null ? mobileInput.Steering : Input.GetAxis("Horizontal");
         float throttle = mobileInput != null ? mobileInput.Throttle : Mathf.Clamp01(Input.GetAxis("Vertical"));
         float brake = mobileInput != null ? mobileInput.Brake : 0f;
 
+        steer = Mathf.Clamp(steer, -1f, 1f);
+        throttle = Mathf.Clamp01(throttle);
+        brake = Mathf.Clamp01(brake);
+
         float speedKph = body.velocity.magnitude * 3.6f;
-        float speedFactor = Mathf.Clamp01(1f - speedKph / maxSpeedKph);
+        float speedFactor = Mathf.Clamp01(1f - speedKph / Mathf.Max(1f, maxSpeedKph));
         float torque = throttle * motorTorque * speedFactor;
 
         frontLeft.steerAngle = steer * maxSteerAngle;
