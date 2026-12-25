@@ -1,0 +1,93 @@
+name: Android cloud QA APK (manual, approval-gated)
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_apk_build:
+        description: "Approve creating one development/test APK (not a Play Store release)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check-prerequisites:
+    name: Check approval and Unity license
+    runs-on: ubuntu-latest
+    outputs:
+      approved: ${{ steps.check.outputs.approved }}
+      licensed: ${{ steps.check.outputs.licensed }}
+    steps:
+      - name: Check explicit build approval and Unity secrets
+        id: check
+        env:
+          CONFIRM_APK_BUILD: ${{ inputs.confirm_apk_build }}
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ "$CONFIRM_APK_BUILD" = "true" ]; then
+            echo "approved=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "approved=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::APK build was not approved. No APK build was started."
+          fi
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "licensed=true" >> "$GITHUB_OUTPUT"
+            echo "Unity cloud license secrets are configured."
+          else
+            echo "licensed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Unity license secrets are missing. No Unity Editor or Android build can run."
+          fi
+
+  android-qa-apk:
+    name: Unity 2022.3.62f1 Android IL2CPP ARM64 QA APK
+    needs: check-prerequisites
+    if: needs.check-prerequisites.outputs.approved == 'true' && needs.check-prerequisites.outputs.licensed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Unity-Library-Android-2022.3.62f1-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Unity-Library-Android-2022.3.62f1-
+
+      - name: Build development APK in Unity cloud
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f1
+          targetPlatform: Android
+          buildMethod: StreetKingsCloudBuild.BuildAndroidTestApk
+          allowDirtyBuild: true
+
+      - name: Upload installable QA APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Street-Kings-3D-Android-QA-APK
+          path: build/Android/StreetKings3D-QA.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  build-not-started:
+    name: APK build safely not started
+    needs: check-prerequisites
+    if: needs.check-prerequisites.outputs.approved != 'true' || needs.check-prerequisites.outputs.licensed != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain what is missing
+        run: |
+          echo "No APK was built."
+          echo "Required: explicit confirm_apk_build approval and UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD repository secrets."
