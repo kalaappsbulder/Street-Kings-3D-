@@ -23,6 +23,15 @@ namespace StreetKings3D
             if (playerProgress == null) playerProgress = FindObjectOfType<PlayerProgress>();
         }
 
+        private void Update()
+        {
+            if (playerBody == null)
+            {
+                GameObject player = GameObject.FindGameObjectWithTag("Player");
+                if (player != null) playerBody = player.GetComponent<Rigidbody>();
+            }
+        }
+
         private void OnGUI()
         {
             EnsureStyles();
